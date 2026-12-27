@@ -314,6 +314,7 @@ namespace NovaChat.DAL
 
                 var targetMem = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId == targetUserId);
                 if (targetMem == null || targetMem.MemberRole == "Owner") return false;
+                if (actor.MemberRole == "Admin" && targetMem.MemberRole == "Admin") return false;
 
                 var targetUser = db.Users.FirstOrDefault(u => u.UserId == targetUserId);
                 db.ConversationMembers.Remove(targetMem);
@@ -325,6 +326,82 @@ namespace NovaChat.DAL
                     MessageType = "System",
                     SentAt = DateTime.Now
                 });
+                db.SaveChanges();
+                return true;
+            }
+        }
+
+        public static bool ToggleDeputy(int conversationId, int ownerId, int targetUserId)
+        {
+            using (var db = new NovaChatDbContext())
+            {
+                var owner = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId == ownerId);
+                if (owner == null || owner.MemberRole != "Owner" || ownerId == targetUserId) return false;
+
+                var targetMem = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId == targetUserId);
+                if (targetMem == null) return false;
+
+                var targetUser = db.Users.FirstOrDefault(u => u.UserId == targetUserId);
+                string name = targetUser != null ? targetUser.FullName : "thành viên";
+
+                bool promote = targetMem.MemberRole != "Admin";
+                targetMem.MemberRole = promote ? "Admin" : "Member";
+
+                db.Messages.Add(new Message
+                {
+                    ConversationId = conversationId,
+                    SenderId = ownerId,
+                    Content = promote
+                        ? "Đã bổ nhiệm " + name + " làm Phó nhóm ⭐."
+                        : "Đã gỡ quyền Phó nhóm của " + name + ".",
+                    MessageType = "System",
+                    SentAt = DateTime.Now
+                });
+                db.SaveChanges();
+                return true;
+            }
+        }
+
+        public static bool TransferOwnership(int conversationId, int ownerId, int targetUserId)
+        {
+            using (var db = new NovaChatDbContext())
+            {
+                var owner = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId == ownerId);
+                if (owner == null || owner.MemberRole != "Owner" || ownerId == targetUserId) return false;
+
+                var targetMem = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId == targetUserId);
+                if (targetMem == null) return false;
+
+                var targetUser = db.Users.FirstOrDefault(u => u.UserId == targetUserId);
+                string name = targetUser != null ? targetUser.FullName : "thành viên";
+
+                owner.MemberRole = "Member";
+                targetMem.MemberRole = "Owner";
+
+                db.Messages.Add(new Message
+                {
+                    ConversationId = conversationId,
+                    SenderId = ownerId,
+                    Content = "Đã chuyển quyền Trưởng nhóm 👑 cho " + name + ".",
+                    MessageType = "System",
+                    SentAt = DateTime.Now
+                });
+                db.SaveChanges();
+                return true;
+            }
+        }
+
+        public static bool DisbandGroup(int conversationId, int ownerId)
+        {
+            using (var db = new NovaChatDbContext())
+            {
+                var owner = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId == ownerId);
+                if (owner == null || owner.MemberRole != "Owner") return false;
+
+                var conv = db.Conversations.FirstOrDefault(c => c.ConversationId == conversationId && c.IsGroup);
+                if (conv == null) return false;
+
+                db.Conversations.Remove(conv);
                 db.SaveChanges();
                 return true;
             }

@@ -158,7 +158,10 @@
                             <select id="ddlAddMember" class="form-select"></select>
                             <button type="button" class="btn btn-success" onclick="NovaChatApp.addMember()">+ Thêm</button>
                         </div>
-                        <button type="button" class="btn btn-danger btn-sm w-100" onclick="NovaChatApp.leaveGroup()">🚪 Rời khỏi nhóm</button>
+                        <div class="d-flex flex-column gap-1">
+                            <button type="button" id="btnDisbandGroup" class="btn btn-danger btn-sm w-100" style="display:none;" onclick="NovaChatApp.disbandGroup()">💥 Giải tán nhóm (Trưởng nhóm)</button>
+                            <button type="button" class="btn btn-secondary btn-sm w-100" onclick="NovaChatApp.leaveGroup()">🚪 Rời khỏi nhóm</button>
+                        </div>
                     </div>
 
                     <div id="memberListBox" class="mb-3"></div>

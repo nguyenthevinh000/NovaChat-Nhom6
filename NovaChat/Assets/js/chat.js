@@ -239,11 +239,25 @@
         const box = $("memberListBox");
         if (!box || !data.ok) return;
 
+        const isOwner = (data.myRole === "Owner");
         const canKick = (data.myRole === "Owner" || data.myRole === "Admin");
         const conv = conversationsCache.find(c => c.ConversationId === cid);
         const isGroup = conv && conv.IsGroup;
 
-        box.innerHTML = (data.members || []).map(m => `
+        const disbandBtn = $("btnDisbandGroup");
+        if (disbandBtn) disbandBtn.style.display = (isGroup && isOwner) ? "block" : "none";
+
+        function roleBadge(role) {
+            if (!isGroup) return "";
+            if (role === "Owner") return '<span class="badge badge-warning">👑 Trưởng nhóm</span>';
+            if (role === "Admin") return '<span class="badge badge-primary">⭐ Phó nhóm</span>';
+            return '<span class="text-muted">Thành viên</span>';
+        }
+
+        box.innerHTML = (data.members || []).map(m => {
+            const safeName = escapeHtml(m.FullName).replace(/'/g, "\\'");
+            const canKickThis = isGroup && m.UserId !== currentUserId && m.Role !== "Owner" && (isOwner || (canKick && m.Role !== "Admin"));
+            return `
             <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
                 <div class="d-flex align-items-center gap-2 overflow-hidden">
                     <div class="dot-wrap">
@@ -252,16 +266,20 @@
                     </div>
                     <div class="overflow-hidden">
                         <div class="fw-semibold small text-truncate">${escapeHtml(m.FullName)}</div>
-                        <div class="text-muted" style="font-size:11px;">@${escapeHtml(m.Username)} • ${escapeHtml(m.Role)}</div>
+                        <div style="font-size:11px;">@${escapeHtml(m.Username)} ${roleBadge(m.Role)}</div>
                     </div>
                 </div>
                 <div class="d-flex gap-1">
-                    ${(isGroup && canKick && m.UserId !== currentUserId && m.Role !== "Owner")
-                        ? `<button type="button" class="msg-tool-btn text-danger" title="Mời rời nhóm" onclick="NovaChatApp.removeMember(${m.UserId}, '${escapeHtml(m.FullName)}')">✕</button>` : ""}
+                    ${(isGroup && isOwner && m.UserId !== currentUserId)
+                        ? `<button type="button" class="msg-tool-btn" title="${m.Role === "Admin" ? "Gỡ Phó nhóm" : "Bổ nhiệm Phó nhóm"}" onclick="NovaChatApp.toggleDeputy(${m.UserId}, '${safeName}', ${m.Role === "Admin"})">⭐</button>
+                           <button type="button" class="msg-tool-btn" title="Chuyển quyền Trưởng nhóm" onclick="NovaChatApp.transferOwner(${m.UserId}, '${safeName}')">🔑</button>` : ""}
+                    ${canKickThis
+                        ? `<button type="button" class="msg-tool-btn text-danger" title="Mời rời nhóm" onclick="NovaChatApp.removeMember(${m.UserId}, '${safeName}')">✕</button>` : ""}
                     ${m.UserId !== currentUserId
-                        ? `<button type="button" class="msg-tool-btn" title="Báo cáo vi phạm" onclick="NovaChatApp.reportUser(${m.UserId}, '${escapeHtml(m.FullName)}')">⚑</button>` : ""}
+                        ? `<button type="button" class="msg-tool-btn" title="Báo cáo vi phạm" onclick="NovaChatApp.reportUser(${m.UserId}, '${safeName}')">⚑</button>` : ""}
                 </div>
-            </div>`).join("");
+            </div>`;
+        }).join("");
 
         const ddl = $("ddlAddMember");
         if (ddl) {
@@ -567,6 +585,44 @@
         }
     }
 
+    async function toggleDeputy(uid, name, isCurrentlyAdmin) {
+        const msg = isCurrentlyAdmin
+            ? `Gỡ quyền Phó nhóm của "${name}"?`
+            : `Bổ nhiệm "${name}" làm Phó nhóm ⭐?`;
+        if (!confirm(msg)) return;
+        const fd = new FormData();
+        fd.append("action", "toggledeputy");
+        fd.append("cid", activeConvId);
+        fd.append("userId", uid);
+        const data = await apiPost(fd);
+        if (data.ok) { await loadMembers(activeConvId); await fetchMessages(); }
+        else if (data.error) alert(data.error);
+    }
+
+    async function transferOwner(uid, name) {
+        if (!confirm(`Chuyển quyền Trưởng nhóm 👑 cho "${name}"? Bạn sẽ trở thành Thành viên thường.`)) return;
+        const fd = new FormData();
+        fd.append("action", "transferowner");
+        fd.append("cid", activeConvId);
+        fd.append("userId", uid);
+        const data = await apiPost(fd);
+        if (data.ok) { await loadMembers(activeConvId); await fetchMessages(); }
+        else if (data.error) alert(data.error);
+    }
+
+    async function disbandGroup() {
+        if (!confirm("Giải tán nhóm sẽ XÓA VĨNH VIỄN nhóm và toàn bộ tin nhắn. Bạn chắc chắn chứ?")) return;
+        const fd = new FormData();
+        fd.append("action", "disbandgroup");
+        fd.append("cid", activeConvId);
+        const data = await apiPost(fd);
+        if (data.ok) {
+            activeConvId = 0;
+            $("chatMessages").innerHTML = "";
+            await loadConversations();
+        } else if (data.error) alert(data.error);
+    }
+
     let reportTargetUid = 0;
     let reportTargetMid = 0;
     let reportModalInstance = null;
@@ -720,7 +776,7 @@
     window.NovaChatApp = {
         selectConversation, sendMessage, recall, pinMessage, react,
         startReply, cancelReply, clearAttachment, scrollToMessage,
-        renameGroup, addMember, removeMember, leaveGroup,
+        renameGroup, addMember, removeMember, leaveGroup, toggleDeputy, transferOwner, disbandGroup,
         reportUser, openReportModal, submitReport, switchRightTab, toggleEmojiPicker, toggleSound, searchMessages
     };
 })();

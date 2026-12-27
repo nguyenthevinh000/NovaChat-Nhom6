@@ -223,6 +223,29 @@ namespace NovaChat.Handlers
                         context.Response.Write(serializer.Serialize(new { ok = left }));
                         break;
 
+                    case "toggledeputy":
+                        int tdCid = ParseInt(context.Request["cid"]);
+                        int tdUid = ParseInt(context.Request["userId"]);
+                        bool tdOk = ChatDAL.ToggleDeputy(tdCid, uid, tdUid);
+                        if (tdOk) hub.Clients.Group("conv-" + tdCid).groupUpdated(tdCid);
+                        context.Response.Write(serializer.Serialize(new { ok = tdOk, error = tdOk ? null : "Chỉ Trưởng nhóm mới có quyền bổ nhiệm/gỡ Phó nhóm." }));
+                        break;
+
+                    case "transferowner":
+                        int toCid = ParseInt(context.Request["cid"]);
+                        int toUid = ParseInt(context.Request["userId"]);
+                        bool toOk = ChatDAL.TransferOwnership(toCid, uid, toUid);
+                        if (toOk) hub.Clients.Group("conv-" + toCid).groupUpdated(toCid);
+                        context.Response.Write(serializer.Serialize(new { ok = toOk, error = toOk ? null : "Chỉ Trưởng nhóm mới có quyền chuyển quyền Trưởng nhóm." }));
+                        break;
+
+                    case "disbandgroup":
+                        int dgCid = ParseInt(context.Request["cid"]);
+                        bool dgOk = ChatDAL.DisbandGroup(dgCid, uid);
+                        if (dgOk) hub.Clients.Group("conv-" + dgCid).groupUpdated(dgCid);
+                        context.Response.Write(serializer.Serialize(new { ok = dgOk, error = dgOk ? null : "Chỉ Trưởng nhóm mới có quyền giải tán nhóm." }));
+                        break;
+
                     case "report":
                         int reportedUid = ParseInt(context.Request["reportedUserId"]);
                         int reportMidRaw = ParseInt(context.Request["messageId"]);
