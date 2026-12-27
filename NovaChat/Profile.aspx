@@ -2,6 +2,53 @@
 <%@ Register Src="~/Controls/ucAlert.ascx" TagPrefix="nc" TagName="Alert" %>
 <%@ Register Src="~/Controls/ucUserBadge.ascx" TagPrefix="nc" TagName="UserBadge" %>
 
+<asp:Content ID="Head1" ContentPlaceHolderID="HeadContent" runat="server">
+    <style>
+        .tg-avatar-btn {
+            position: relative;
+            display: inline-block;
+            width: 124px;
+            height: 124px;
+            border-radius: 50%;
+            cursor: pointer;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+            padding: 2px;
+            background: var(--card);
+        }
+        .tg-avatar-btn img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+        .tg-avatar-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 58, 97, 0.58);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 12.5px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }
+        .tg-avatar-btn:hover .tg-avatar-overlay { opacity: 1; }
+        #tgCropCanvas {
+            border-radius: 12px;
+            cursor: grab;
+            touch-action: none;
+            display: block;
+            margin: 0 auto;
+        }
+        #tgCropCanvas:active { cursor: grabbing; }
+    </style>
+</asp:Content>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <div class="container py-4">
         <div class="mb-3">
@@ -16,9 +63,17 @@
             <div class="col-lg-4">
                 <div class="card text-center h-100">
                     <div class="mb-3">
-                        <asp:Image ID="imgAvatar" runat="server"
-                            AlternateText="Ảnh đại diện"
-                            Style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--primary);padding:2px;" />
+                        <div class="tg-avatar-btn" onclick="TgAvatarCropper.triggerPick()" title="Nhấn để đổi ảnh đại diện kiểu Telegram">
+                            <asp:Image ID="imgAvatar" runat="server" AlternateText="Ảnh đại diện" />
+                            <div class="tg-avatar-overlay">
+                                <span style="font-size:22px;line-height:1;">📷</span>
+                                <span>Đổi ảnh</span>
+                            </div>
+                        </div>
+                        <input type="file" id="tgAvatarPicker" accept=".jpg,.jpeg,.png,.webp" style="display:none;" />
+                        <asp:HiddenField ID="hfCroppedAvatar" runat="server" />
+                        <asp:Button ID="btnSaveCroppedAvatar" runat="server" Style="display:none;" CausesValidation="false" OnClick="btnSaveCroppedAvatar_Click" />
+                        <div class="small mt-1" style="color:var(--muted-foreground);">Nhấn vào ảnh để cắt &amp; phóng to như Telegram</div>
                     </div>
                     <h2 class="h5 fw-bold mb-1"><asp:Literal ID="litDisplayName" runat="server" /></h2>
                     <div class="small mb-2" style="color:var(--muted-foreground);">@<asp:Literal ID="litUsername" runat="server" /></div>
@@ -167,4 +222,34 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal cắt ảnh đại diện tròn kiểu Telegram Web K -->
+    <div class="modal fade" id="tgAvatarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:410px;">
+            <div class="modal-content" style="background:var(--card);color:var(--foreground);border-radius:16px;">
+                <div class="modal-header border-0 pb-1">
+                    <h5 class="modal-title fw-bold">📷 Chỉnh sửa ảnh đại diện</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center pt-2">
+                    <canvas id="tgCropCanvas" width="320" height="320"></canvas>
+                    <div class="d-flex align-items-center gap-2 mt-3 px-2">
+                        <span class="small">➖</span>
+                        <input type="range" id="tgZoomRange" class="form-range flex-grow-1" min="1" max="3" step="0.02" value="1" />
+                        <span class="small">➕</span>
+                        <button type="button" id="btnTgRotate" class="btn btn-secondary btn-sm" title="Xoay 90°">↻</button>
+                    </div>
+                    <div class="small mt-1" style="color:var(--muted-foreground);">Kéo ảnh để căn giữa • Cuộn chuột hoặc kéo thanh trượt để phóng to</div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" id="btnTgConfirmAvatar" class="btn btn-primary"
+                        data-hf-id="<%= hfCroppedAvatar.ClientID %>"
+                        data-postbtn-id="<%= btnSaveCroppedAvatar.ClientID %>">✓ Lưu ảnh đại diện</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="<%: ResolveUrl("~/Assets/js/avatar-cropper.js") %>"></script>
 </asp:Content>

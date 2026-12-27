@@ -68,6 +68,7 @@
   <ItemGroup>
     <Content Include="Assets\css\novachat.css" />
     <Content Include="Assets\js\chat.js" />
+    <Content Include="Assets\js\avatar-cropper.js" />
     <Content Include="Assets\images\logo.svg" />
     <Content Include="Assets\images\avatar-default.svg" />
     <Content Include="Assets\images\avatar-admin.svg" />

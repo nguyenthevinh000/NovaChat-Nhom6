@@ -23,6 +23,8 @@ namespace NovaChat
         protected Literal litStatus;
         protected Literal litCreatedAt;
         protected ucUserBadge ucPreviewBadge;
+        protected HiddenField hfCroppedAvatar;
+        protected Button btnSaveCroppedAvatar;
 
         protected TextBox txtFullName;
         protected TextBox txtEmail;
@@ -102,6 +104,63 @@ namespace NovaChat
             catch
             {
                 args.IsValid = false;
+            }
+        }
+
+        protected void btnSaveCroppedAvatar_Click(object sender, EventArgs e)
+        {
+            string dataUrl = (hfCroppedAvatar.Value ?? string.Empty).Trim();
+            hfCroppedAvatar.Value = string.Empty;
+
+            if (string.IsNullOrEmpty(dataUrl)) return;
+
+            string ext;
+            int commaIdx = dataUrl.IndexOf(',');
+            if (commaIdx < 0) return;
+
+            string header = dataUrl.Substring(0, commaIdx).ToLowerInvariant();
+            if (header.StartsWith("data:image/jpeg;base64") || header.StartsWith("data:image/jpg;base64")) ext = ".jpg";
+            else if (header.StartsWith("data:image/png;base64")) ext = ".png";
+            else if (header.StartsWith("data:image/webp;base64")) ext = ".webp";
+            else
+            {
+                ucAlert.Show("Định dạng ảnh không hợp lệ.", "danger");
+                return;
+            }
+
+            try
+            {
+                byte[] bytes = Convert.FromBase64String(dataUrl.Substring(commaIdx + 1));
+                if (bytes.Length == 0 || bytes.Length > MaxAvatarBytes)
+                {
+                    ucAlert.Show("Ảnh đại diện phải nhỏ hơn 5 MB.", "danger");
+                    return;
+                }
+
+                int userId = SessionHelper.CurrentUserId;
+                var current = UserDAL.GetById(userId);
+                if (current == null) return;
+
+                string folderPhysical = Server.MapPath("~/Uploads/Avatars/");
+                if (!Directory.Exists(folderPhysical)) Directory.CreateDirectory(folderPhysical);
+
+                string fileName = "avatar_" + userId + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ext;
+                File.WriteAllBytes(Path.Combine(folderPhysical, fileName), bytes);
+
+                string newAvatarUrl = "Uploads/Avatars/" + fileName;
+                UserDAL.UpdateProfile(userId, current.FullName, current.Email, current.Phone, current.Bio, newAvatarUrl);
+
+                var updated = UserDAL.GetById(userId);
+                if (updated != null)
+                {
+                    SessionHelper.SignIn(updated);
+                    BindSummary(updated);
+                }
+                ucAlert.Show("Đã cập nhật ảnh đại diện mới thành công!", "success");
+            }
+            catch (Exception ex)
+            {
+                ucAlert.Show("Không thể lưu ảnh đại diện: " + ex.Message, "danger");
             }
         }
 
