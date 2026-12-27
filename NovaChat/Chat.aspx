@@ -4,6 +4,8 @@
 <asp:Content ID="Head1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
         .chat-shell { display: grid; grid-template-columns: 300px 1fr 290px; height: 100vh; background: var(--background); }
+        .chat-shell.right-collapsed { grid-template-columns: 300px 1fr; }
+        .chat-shell.right-collapsed .chat-pane-right { display: none; }
         .chat-pane-left, .chat-pane-right { background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
         .chat-pane-right { border-right: none; border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; }
         .chat-pane-center { display: flex; flex-direction: column; overflow: hidden; position: relative; }
@@ -41,37 +43,96 @@
         .msg-tool-btn { border: none; background: transparent; color: var(--muted-foreground); font-size: 11.5px; cursor: pointer; padding: 1px 4px; }
         .msg-tool-btn:hover { color: var(--primary); }
         .reply-preview-bar { display: none; padding: 7px 16px; background: var(--muted); border-top: 1px solid var(--border); align-items: center; justify-content: space-between; font-size: 12.5px; }
-        .paste-preview-bar { display: none; padding: 8px 16px; background: var(--muted); border-top: 1px solid var(--border); align-items: center; gap: 10px; font-size: 12.5px; }
-        .chat-composer { padding: 10px 14px; background: var(--card); border-top: 1px solid var(--border); display: flex; align-items: flex-end; gap: 8px; position: relative; }
+        .paste-preview-bar { display: none; padding: 8px 14px; background: var(--muted); border-top: 1px solid var(--border); align-items: center; gap: 10px; font-size: 12.5px; }
+        .paste-preview-list { display: flex; align-items: center; gap: 8px; overflow-x: auto; flex: 1; min-width: 0; padding: 2px 0; }
+        .paste-thumb-item { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); }
+        .paste-thumb-item img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; display: block; }
+        .paste-thumb-file { max-width: 140px; font-size: 12px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); }
+        .paste-thumb-remove { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; border: none; background: var(--destructive); color: #fff; font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+        .paste-thumb-remove:hover { filter: brightness(1.1); }
+        .chat-composer { padding: 10px 14px; background: var(--card); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; position: relative; }
+        .composer-icon-btn {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--muted-foreground);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: background 0.15s, color 0.15s;
+        }
+        .composer-icon-btn:hover { background: var(--muted); color: var(--foreground); }
+        .composer-input {
+            flex: 1;
+            min-width: 0;
+            resize: none;
+            min-height: 38px;
+            max-height: 120px;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 8px 16px;
+            line-height: 1.4;
+        }
+        .composer-send-btn {
+            flex-shrink: 0;
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
         .emoji-picker-pop { display: none; position: absolute; bottom: 62px; left: 52px; width: 290px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow-lg); z-index: 80; grid-template-columns: repeat(8, 1fr); gap: 4px; }
         .emoji-picker-pop.open { display: grid; }
         .emoji-cell { border: none; background: transparent; font-size: 20px; padding: 4px; border-radius: 6px; cursor: pointer; text-align: center; }
         .emoji-cell:hover { background: var(--accent); }
         .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         .media-thumb { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-        @media (max-width: 960px) { .chat-shell { grid-template-columns: 240px 1fr; } .chat-pane-right { display: none; } }
+        .right-tabs { display: flex; gap: 4px; background: var(--muted); padding: 3px; border-radius: 10px; width: 100%; }
+        .right-tabs .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; font-size: 12.5px; font-weight: 600; border-radius: 8px; border: none; box-shadow: none; background: transparent; color: var(--muted-foreground); }
+        .right-tabs .btn-primary { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10); }
+        .right-tabs .btn-secondary:hover { background: rgba(255, 255, 255, 0.45); color: var(--foreground); }
+        .right-status-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+        .conn-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10b981; margin-right: 5px; vertical-align: middle; }
+        @media (max-width: 960px) {
+            .chat-shell, .chat-shell.right-collapsed { grid-template-columns: 240px 1fr; }
+            .chat-pane-right { position: fixed; top: 0; right: 0; bottom: 0; width: 290px; max-width: 85vw; z-index: 150; box-shadow: -8px 0 28px rgba(15, 23, 42, 0.18); }
+            .chat-shell.right-collapsed .chat-pane-right { display: none; }
+        }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <asp:Panel ID="pnlChatWorkspace" runat="server" Visible="true">
-        <div class="chat-shell" data-userid="<%: CurrentUserId %>" data-fullname="<%: Server.HtmlEncode(CurrentUserFullName) %>">
-            <!-- CỘT TRÁI: Danh sách cuộc trò chuyện -->
+        <div id="chatShell" class="chat-shell right-collapsed" data-userid="<%: CurrentUserId %>" data-fullname="<%: Server.HtmlEncode(CurrentUserFullName) %>">
+
             <aside class="chat-pane-left">
                 <div class="p-3 border-bottom">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h5 class="mb-0 fw-bold" style="color:var(--primary);">Cuộc trò chuyện</h5>
-                        <div class="d-flex gap-1">
-                            <button type="button" id="btnSoundToggle" class="btn btn-secondary btn-sm" onclick="NovaChatApp.toggleSound()" title="Bật/Tắt âm thanh thông báo">🔔</button>
-                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createGroupModal">+ Nhóm</button>
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <h5 class="mb-0 fw-bold" style="font-size:16.5px;white-space:nowrap;color:var(--foreground);">Tin nhắn</h5>
+                        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                            <button type="button" id="btnSoundToggle" class="btn btn-secondary btn-sm" onclick="NovaChatApp.toggleSound()" title="Bật/Tắt âm thanh thông báo" style="width:32px;height:32px;padding:0;border-radius:8px;flex-shrink:0;"></button>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createGroupModal" title="Tạo nhóm mới" style="height:32px;padding:0 10px;border-radius:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                <span>Nhóm</span>
+                            </button>
                         </div>
                     </div>
-                    <input type="text" id="txtFilterConv" class="form-control form-control-sm" placeholder="Tìm cuộc trò chuyện..." />
+                    <div class="position-relative">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted-foreground);pointer-events:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="txtFilterConv" class="form-control form-control-sm" style="padding-left:32px;border-radius:9px;" placeholder="Tìm cuộc trò chuyện..." />
+                    </div>
                 </div>
                 <div id="convList" class="conv-scroll"></div>
             </aside>
 
-            <!-- CỘT GIỮA: Khung tin nhắn Realtime SignalR -->
             <section id="chatDropZone" class="chat-pane-center">
                 <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="background:var(--card);">
                     <div class="d-flex align-items-center gap-2">
@@ -84,10 +145,12 @@
                     <div class="d-flex align-items-center gap-2">
                         <input type="text" id="txtSearchMsg" class="form-control form-control-sm" style="width:170px;" placeholder="Tìm tin nhắn..." />
                         <button type="button" class="btn btn-secondary btn-sm" onclick="NovaChatApp.searchMessages()">Tìm</button>
+                        <button type="button" id="btnToggleRightPane" class="btn btn-secondary btn-sm" onclick="toggleRightPane()" title="Mở/Đóng thanh thông tin" aria-label="Mở/Đóng thanh thông tin" style="width:34px;height:32px;padding:0;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Thanh tin nhắn đã ghim (Pin) -->
                 <div id="pinnedBar" class="pinned-bar">
                     <div id="pinnedText" class="text-truncate flex-grow-1"></div>
                     <button type="button" id="btnUnpinTop" class="btn btn-secondary btn-sm py-0 px-2" title="Bỏ ghim">✕</button>
@@ -100,12 +163,10 @@
                 <div id="chatMessages" class="msg-stream"></div>
                 <div id="typingIndicator" class="px-3 pb-1 small text-muted" style="min-height:18px;"></div>
 
-                <!-- Thanh báo chặn -->
                 <div id="blockedBanner" class="alert alert-danger m-2 py-2 small text-center" style="display:none;">
                     🚫 Cuộc trò chuyện này đang bị chặn. Hãy vào mục <strong>Bạn bè → Đã chặn</strong> để bỏ chặn nếu muốn nhắn tin lại.
                 </div>
 
-                <!-- Thanh đang trả lời trích dẫn (Reply / Quote) -->
                 <div id="replyPreviewBar" class="reply-preview-bar">
                     <div class="text-truncate">
                         <strong>↩ Đang trả lời <span id="replyPreviewSender"></span>:</strong>
@@ -114,42 +175,56 @@
                     <button type="button" class="btn btn-secondary btn-sm py-0 px-2" onclick="NovaChatApp.cancelReply()">✕</button>
                 </div>
 
-                <!-- Thanh xem trước ảnh/tệp chọn hoặc dán Ctrl+V -->
                 <div id="pastePreviewBar" class="paste-preview-bar">
-                    <img id="pastePreviewImg" src="" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;display:none;" />
-                    <span id="fileSelectedName" class="small text-primary text-truncate flex-grow-1"></span>
-                    <button type="button" class="btn btn-secondary btn-sm py-0 px-2" onclick="NovaChatApp.clearAttachment()">✕</button>
+                    <div id="pastePreviewList" class="paste-preview-list"></div>
+                    <button type="button" class="btn btn-secondary btn-sm py-1 px-2 flex-shrink-0" onclick="NovaChatApp.clearAttachment()" title="Xóa tất cả">Xóa tất cả</button>
                 </div>
 
                 <div class="chat-composer" id="chatComposer">
                     <div id="emojiPickerPop" class="emoji-picker-pop"></div>
-                    <label class="btn btn-secondary btn-sm mb-0" title="Đính kèm ảnh/tệp (hoặc kéo thả / dán Ctrl+V)" style="cursor:pointer;">
-                        📎
-                        <input type="file" id="fileAttachment" style="display:none;" />
+                    <label class="composer-icon-btn mb-0" title="Đính kèm ảnh hoặc tệp">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        <input type="file" id="fileAttachment" multiple="multiple" style="display:none;" />
                     </label>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="NovaChatApp.toggleEmojiPicker()" title="Chọn biểu cảm Emoji">😀</button>
-                    <textarea id="txtMessage" rows="1" class="form-control" style="resize:none;max-height:120px;overflow-y:auto;" placeholder="Nhập tin nhắn... (Enter gửi, Shift+Enter xuống dòng, Ctrl+V dán ảnh)"></textarea>
-                    <button type="button" class="btn btn-primary" onclick="NovaChatApp.sendMessage()">Gửi ➤</button>
+                    <button type="button" class="composer-icon-btn" onclick="NovaChatApp.toggleEmojiPicker()" title="Biểu cảm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                    </button>
+                    <textarea id="txtMessage" rows="1" class="form-control composer-input" placeholder="Nhập tin nhắn..."></textarea>
+                    <button type="button" class="btn btn-primary composer-send-btn" onclick="NovaChatApp.sendMessage()">
+                        <span>Gửi</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
                 </div>
             </section>
 
-            <!-- CỘT PHẢI: Quản lý Nhóm + Thành viên + Kho Ảnh/Tệp chung -->
             <aside class="chat-pane-right">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div class="btn-group btn-group-sm w-100">
-                        <button type="button" id="btnRightMembers" class="btn btn-primary" onclick="NovaChatApp.switchRightTab('members')">👥 Thành viên</button>
-                        <button type="button" id="btnRightMedia" class="btn btn-secondary" onclick="NovaChatApp.switchRightTab('media')">🖼️ Ảnh &amp; Tệp</button>
-                    </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold" style="font-size:14.5px;color:var(--foreground);">Thông tin hội thoại</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleRightPane()" title="Ẩn thanh thông tin" style="width:28px;height:28px;padding:0;border-radius:8px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
                 </div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="small text-muted">Trạng thái kết nối:</span>
+                <div class="right-tabs mb-1">
+                    <button type="button" id="btnRightMembers" class="btn btn-primary" onclick="NovaChatApp.switchRightTab('members')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Thành viên</span>
+                    </button>
+                    <button type="button" id="btnRightMedia" class="btn btn-secondary" onclick="NovaChatApp.switchRightTab('media')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Ảnh &amp; Tệp</span>
+                    </button>
+                </div>
+                <div class="right-status-row">
+                    <span class="small text-muted">Trạng thái kết nối</span>
                     <span id="signalrBadge" class="badge badge-warning">Đang kết nối...</span>
                 </div>
 
-                <!-- Tab Thành viên & Quản lý Nhóm -->
                 <div id="rightTabMembers">
                     <div id="groupManageBox" class="p-2 rounded border mb-3" style="display:none;background:var(--background);">
-                        <div class="small fw-bold mb-2" style="color:var(--primary);">⚙️ Quản lý nhóm</div>
+                        <div class="small fw-bold mb-2 d-flex align-items-center gap-1" style="color:var(--primary);">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+                            <span>Quản lý nhóm</span>
+                        </div>
                         <div class="input-group input-group-sm mb-2">
                             <input type="text" id="txtRenameGroup" class="form-control" placeholder="Tên nhóm mới..." />
                             <button type="button" class="btn btn-primary" onclick="NovaChatApp.renameGroup()">Đổi tên</button>
@@ -159,25 +234,29 @@
                             <button type="button" class="btn btn-success" onclick="NovaChatApp.addMember()">+ Thêm</button>
                         </div>
                         <div class="d-flex flex-column gap-1">
-                            <button type="button" id="btnDisbandGroup" class="btn btn-danger btn-sm w-100" style="display:none;" onclick="NovaChatApp.disbandGroup()">💥 Giải tán nhóm (Trưởng nhóm)</button>
-                            <button type="button" class="btn btn-secondary btn-sm w-100" onclick="NovaChatApp.leaveGroup()">🚪 Rời khỏi nhóm</button>
+                            <button type="button" id="btnDisbandGroup" class="btn btn-danger btn-sm w-100" style="display:none;" onclick="NovaChatApp.disbandGroup()">Giải tán nhóm</button>
+                            <button type="button" class="btn btn-secondary btn-sm w-100" onclick="NovaChatApp.leaveGroup()">Rời khỏi nhóm</button>
                         </div>
                     </div>
 
                     <div id="memberListBox" class="mb-3"></div>
                 </div>
 
-                <!-- Tab Kho Ảnh & Tệp chung -->
                 <div id="rightTabMedia" style="display:none;">
-                    <div class="small fw-bold mb-2">🖼️ Ảnh đã chia sẻ</div>
+                    <div class="small fw-bold mb-2 d-flex align-items-center gap-1">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Ảnh đã chia sẻ</span>
+                    </div>
                     <div id="sharedImagesBox" class="media-grid mb-3"></div>
-                    <div class="small fw-bold mb-2">📎 Tệp đính kèm</div>
+                    <div class="small fw-bold mb-2 d-flex align-items-center gap-1">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        <span>Tệp đính kèm</span>
+                    </div>
                     <div id="sharedFilesBox" class="d-flex flex-column gap-2"></div>
                 </div>
             </aside>
         </div>
 
-        <!-- Bootstrap 5 Modal: Tạo phòng chat nhóm mới -->
         <div class="modal fade" id="createGroupModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content" style="background:var(--card);color:var(--foreground);">
@@ -205,7 +284,6 @@
             </div>
         </div>
 
-        <!-- Bootstrap 5 Modal: Báo cáo tin nhắn / người dùng vi phạm -->
         <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content" style="background:var(--card);color:var(--foreground);">
@@ -238,6 +316,13 @@
             </div>
         </div>
 
-        <script src="Assets/js/chat.js"></script>
+        <script src="Assets/js/chat.js?v=4"></script>
+        <script>
+            function toggleRightPane() {
+                var shell = document.getElementById("chatShell");
+                if (!shell) return;
+                shell.classList.toggle("right-collapsed");
+            }
+        </script>
     </asp:Panel>
 </asp:Content>

@@ -10,7 +10,7 @@
     let typingTimeout = null;
     let lastTypingSent = 0;
     let replyToId = 0;
-    let pendingFile = null;
+    let pendingFiles = [];
     let myGroupRole = "";
     let soundEnabled = localStorage.getItem("novachat-sound") !== "off";
 
@@ -141,7 +141,7 @@
 
         jQuery.connection.hub.start().done(function () {
             signalrConnected = true;
-            if (badge) { badge.textContent = "🟢 SignalR Live"; badge.className = "badge badge-success"; }
+            if (badge) { badge.innerHTML = "<span class='conn-dot'></span>Trực tuyến"; badge.className = "badge badge-success"; }
             if (activeConvId > 0) chatHub.server.joinConversation(activeConvId);
         }).fail(function () {
             if (badge) { badge.textContent = "AJAX Polling"; badge.className = "badge badge-warning"; }
@@ -467,60 +467,130 @@
         if ($("replyPreviewBar")) $("replyPreviewBar").style.display = "none";
     }
 
-    function setAttachmentFile(file) {
-        if (!file) return;
-        pendingFile = file;
+    function renderAttachmentPreview() {
         const bar = $("pastePreviewBar");
-        const imgEl = $("pastePreviewImg");
-        const lbl = $("fileSelectedName");
-        if (bar) bar.style.display = "flex";
-        if (lbl) lbl.textContent = "📎 " + (file.name || "pasted-image.png");
-        if (imgEl) {
-            if (file.type && file.type.startsWith("image/")) {
-                imgEl.src = URL.createObjectURL(file);
-                imgEl.style.display = "block";
-            } else {
-                imgEl.style.display = "none";
-            }
+        const list = $("pastePreviewList");
+        if (!bar || !list) return;
+        if (pendingFiles.length === 0) {
+            bar.style.display = "none";
+            list.innerHTML = "";
+            return;
         }
+        bar.style.display = "flex";
+        list.innerHTML = "";
+        pendingFiles.forEach(function (file, idx) {
+            const item = document.createElement("div");
+            item.className = "paste-thumb-item";
+
+            if (file.type && file.type.startsWith("image/")) {
+                const img = document.createElement("img");
+                img.src = URL.createObjectURL(file);
+                img.alt = file.name || "image";
+                item.appendChild(img);
+            } else {
+                const span = document.createElement("span");
+                span.className = "paste-thumb-file";
+                span.textContent = file.name || "file";
+                item.appendChild(span);
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "paste-thumb-remove";
+            btn.title = "Bỏ tệp này";
+            btn.textContent = "×";
+            btn.addEventListener("click", function () {
+                removeAttachmentAt(idx);
+            });
+            item.appendChild(btn);
+
+            list.appendChild(item);
+        });
+    }
+
+    function addAttachmentFiles(fileList) {
+        if (!fileList || fileList.length === 0) return;
+        for (let i = 0; i < fileList.length; i++) {
+            const f = fileList[i];
+            if (f) pendingFiles.push(f);
+        }
+        renderAttachmentPreview();
+    }
+
+    function removeAttachmentAt(index) {
+        if (index < 0 || index >= pendingFiles.length) return;
+        pendingFiles.splice(index, 1);
+        if (pendingFiles.length === 0 && $("fileAttachment")) {
+            $("fileAttachment").value = "";
+        }
+        renderAttachmentPreview();
     }
 
     function clearAttachment() {
-        pendingFile = null;
+        pendingFiles = [];
         if ($("fileAttachment")) $("fileAttachment").value = "";
         if ($("pastePreviewBar")) $("pastePreviewBar").style.display = "none";
-        if ($("pastePreviewImg")) $("pastePreviewImg").style.display = "none";
-        if ($("fileSelectedName")) $("fileSelectedName").textContent = "";
+        if ($("pastePreviewList")) $("pastePreviewList").innerHTML = "";
     }
 
     async function sendMessage() {
         if (!activeConvId) return;
         const input = $("txtMessage");
         const text = (input.value || "").trim();
-        if (!text && !pendingFile) return;
+        const filesToSend = pendingFiles.slice();
+        if (!text && filesToSend.length === 0) return;
 
-        const fd = new FormData();
-        fd.append("action", "send");
-        fd.append("cid", activeConvId);
-        fd.append("content", text);
-        if (replyToId > 0) fd.append("replyToId", replyToId);
-        if (pendingFile) fd.append("file", pendingFile, pendingFile.name || "pasted-image.png");
-
+        const currentReplyId = replyToId;
         input.value = "";
         input.style.height = "auto";
         cancelReply();
         clearAttachment();
 
-        const data = await apiPost(fd);
-        if (data.ok && data.message) {
-            data.message.IsMine = true;
-            appendOrReplaceMessage(data.message);
+        let sentAnyMedia = false;
+        let lastError = "";
+
+        if (filesToSend.length === 0) {
+            const fd = new FormData();
+            fd.append("action", "send");
+            fd.append("cid", activeConvId);
+            fd.append("content", text);
+            if (currentReplyId > 0) fd.append("replyToId", currentReplyId);
+            const data = await apiPost(fd);
+            if (data.ok && data.message) {
+                data.message.IsMine = true;
+                appendOrReplaceMessage(data.message);
+                scrollBottom();
+                loadConversations();
+            } else if (data.error) {
+                lastError = data.error;
+            }
+        } else {
+            for (let i = 0; i < filesToSend.length; i++) {
+                const f = filesToSend[i];
+                const fd = new FormData();
+                fd.append("action", "send");
+                fd.append("cid", activeConvId);
+                fd.append("content", i === 0 ? text : "");
+                if (i === 0 && currentReplyId > 0) fd.append("replyToId", currentReplyId);
+                fd.append("file", f, f.name || ("pasted-image-" + (i + 1) + ".png"));
+
+                const data = await apiPost(fd);
+                if (data.ok && data.message) {
+                    data.message.IsMine = true;
+                    appendOrReplaceMessage(data.message);
+                    if (data.message.MessageType === "Image" || data.message.MessageType === "File") {
+                        sentAnyMedia = true;
+                    }
+                } else if (data.error) {
+                    lastError = data.error;
+                }
+            }
             scrollBottom();
             loadConversations();
-            if (data.message.MessageType === "Image" || data.message.MessageType === "File") loadSharedMedia(activeConvId);
-        } else if (data.error) {
-            alert(data.error);
+            if (sentAnyMedia) loadSharedMedia(activeConvId);
         }
+
+        if (lastError) alert(lastError);
     }
 
     async function recall(mid) {
@@ -687,10 +757,20 @@
         $("emojiPickerPop").classList.toggle("open");
     }
 
+    const BELL_ON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+    const BELL_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    function updateSoundIcon() {
+        const btn = $("btnSoundToggle");
+        if (!btn) return;
+        btn.innerHTML = soundEnabled ? BELL_ON_SVG : BELL_OFF_SVG;
+        btn.title = soundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo";
+    }
+
     function toggleSound() {
         soundEnabled = !soundEnabled;
         localStorage.setItem("novachat-sound", soundEnabled ? "on" : "off");
-        $("btnSoundToggle").textContent = soundEnabled ? "🔔" : "🔕";
+        updateSoundIcon();
         if (soundEnabled) playNotificationSound();
     }
 
@@ -705,9 +785,8 @@
         currentUserId = parseInt(shell.getAttribute("data-userid") || "0", 10);
         currentFullName = shell.getAttribute("data-fullname") || "";
 
-        if ($("btnSoundToggle")) $("btnSoundToggle").textContent = soundEnabled ? "🔔" : "🔕";
+        updateSoundIcon();
 
-        // Populate Emoji Picker
         const pop = $("emojiPickerPop");
         if (pop) {
             pop.innerHTML = EMOJI_LIST.map(e => `<button type="button" class="emoji-cell">${e}</button>`).join("");
@@ -742,23 +821,23 @@
                     }
                 }
             });
-            // Dán ảnh trực tiếp bằng Ctrl+V
+
             txtMsg.addEventListener("paste", function (e) {
                 const items = (e.clipboardData || window.clipboardData).items || [];
+                const pasted = [];
                 for (let i = 0; i < items.length; i++) {
                     if (items[i].type && items[i].type.startsWith("image/")) {
                         const file = items[i].getAsFile();
-                        if (file) {
-                            e.preventDefault();
-                            setAttachmentFile(file);
-                            break;
-                        }
+                        if (file) pasted.push(file);
                     }
+                }
+                if (pasted.length > 0) {
+                    e.preventDefault();
+                    addAttachmentFiles(pasted);
                 }
             });
         }
 
-        // Kéo thả ảnh/tệp trực tiếp vào khung chat
         const dropZone = $("chatDropZone");
         if (dropZone) {
             dropZone.addEventListener("dragover", function (e) { e.preventDefault(); dropZone.classList.add("drag-over"); });
@@ -767,7 +846,7 @@
                 e.preventDefault();
                 dropZone.classList.remove("drag-over");
                 if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                    setAttachmentFile(e.dataTransfer.files[0]);
+                    addAttachmentFiles(e.dataTransfer.files);
                 }
             });
         }
@@ -778,7 +857,10 @@
         const fileEl = $("fileAttachment");
         if (fileEl) {
             fileEl.addEventListener("change", function () {
-                if (this.files && this.files.length > 0) setAttachmentFile(this.files[0]);
+                if (this.files && this.files.length > 0) {
+                    addAttachmentFiles(this.files);
+                    this.value = "";
+                }
             });
         }
     });

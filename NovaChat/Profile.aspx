@@ -4,18 +4,75 @@
 
 <asp:Content ID="Head1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
+        .profile-wrap {
+            width: 100%;
+            max-width: none;
+            min-height: 100vh;
+            margin: 0;
+            padding: 14px 22px;
+            display: flex;
+            flex-direction: column;
+        }
+        .profile-wrap .card { padding: 18px 22px; }
+        .profile-grid { flex: 1; align-items: stretch; }
+        .profile-left-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            height: 100%;
+        }
+        .profile-right-card {
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 auto;
+        }
+        .profile-info-card {
+            flex: 1;
+        }
+        .profile-info-fields {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 12px;
+        }
+        .profile-avatar-field {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .profile-card-actions {
+            margin-top: 12px;
+            padding-top: 0;
+        }
         .tg-avatar-btn {
             position: relative;
             display: inline-block;
-            width: 124px;
-            height: 124px;
+            width: 112px;
+            height: 112px;
             border-radius: 50%;
             cursor: pointer;
             overflow: hidden;
-            border: 3px solid var(--primary);
-            padding: 2px;
+            border: 2px solid var(--border-strong);
             background: var(--card);
+            padding: 0;
         }
+        .profile-meta-list {
+            margin-top: 18px;
+            border-top: 1px solid var(--border);
+            text-align: left;
+        }
+        .profile-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 2px;
+            font-size: 13.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        .profile-meta-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .profile-meta-label { color: var(--muted-foreground); }
+        .profile-meta-value { color: var(--foreground); font-weight: 500; text-align: right; }
         .tg-avatar-btn img {
             width: 100%;
             height: 100%;
@@ -26,16 +83,18 @@
         .tg-avatar-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(0, 58, 97, 0.58);
+            background: rgba(15, 23, 42, 0.56);
             color: #fff;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 12.5px;
+            gap: 4px;
+            font-size: 12px;
             font-weight: 600;
             opacity: 0;
             transition: opacity 0.18s ease;
+            border-radius: 50%;
         }
         .tg-avatar-btn:hover .tg-avatar-overlay { opacity: 1; }
         #tgCropCanvas {
@@ -46,53 +105,187 @@
             margin: 0 auto;
         }
         #tgCropCanvas:active { cursor: grabbing; }
+        .nc-file-picker {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+            min-height: 40px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--card);
+            color: var(--foreground);
+            cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .nc-file-picker:hover { border-color: var(--primary); }
+        .nc-file-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 14px;
+            background: var(--muted);
+            color: var(--foreground);
+            border-right: 1px solid var(--border-strong);
+            font-size: 13.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .nc-file-picker:hover .nc-file-btn { background: var(--accent); color: var(--accent-foreground); }
+        .nc-file-name {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 13.5px;
+            color: var(--muted-foreground);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+        }
+        .nc-file-name.has-file { color: var(--foreground); }
+        .nc-avatar-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+            flex: 1;
+            min-height: 110px;
+            padding: 14px 16px;
+            border: 1.5px dashed var(--border-strong);
+            border-radius: 12px;
+            background: var(--background);
+            transition: border-color 0.15s;
+        }
+        .nc-avatar-upload:hover { border-color: var(--primary); }
+        .nc-avatar-preview-box {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1.5px solid var(--border-strong);
+            background: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted-foreground);
+        }
+        .nc-avatar-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .nc-avatar-meta {
+            flex: 0 0 auto;
+            max-width: 100%;
+            min-width: 0;
+        }
+        .nc-avatar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .nc-pick-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--card);
+            color: var(--foreground);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0;
+            white-space: nowrap;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .nc-pick-btn:hover { background: var(--muted); border-color: var(--primary); }
+        .nc-clear-btn {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: transparent;
+            color: var(--muted-foreground);
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nc-clear-btn:hover { background: var(--muted); color: var(--destructive); }
+        [data-theme="dark"] .nc-avatar-upload { background: #0f172a; border-color: #334155; }
+        [data-theme="dark"] .nc-pick-btn { background: #1e293b; border-color: #334155; color: #f1f5f9; }
+        [data-theme="dark"] .nc-pick-btn:hover { background: #334155; }
+        [data-theme="dark"] .nc-file-picker { background: #0f172a; border-color: #334155; }
+        [data-theme="dark"] .nc-file-btn { background: #1e293b; border-right-color: #334155; color: #e2e8f0; }
+        [data-theme="dark"] .nc-file-name { color: #94a3b8; }
+        [data-theme="dark"] .nc-file-name.has-file { color: #f8fafc; }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container py-4">
-        <div class="mb-3">
-            <h1 class="h4 fw-bold mb-1" style="color:var(--primary);">👤 Hồ sơ cá nhân</h1>
-            <p class="small mb-0" style="color:var(--muted-foreground);">Quản lý thông tin tài khoản, ảnh đại diện và bảo mật mật khẩu</p>
+    <div class="profile-wrap">
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <div style="width:42px;height:42px;border-radius:12px;background:var(--brand-btn-gradient);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            </div>
+            <div>
+                <h1 class="h4 fw-bold mb-0" style="color:var(--foreground);">Hồ sơ cá nhân</h1>
+                <p class="small mb-0" style="color:var(--muted-foreground);">Quản lý thông tin tài khoản, ảnh đại diện và mật khẩu</p>
+            </div>
         </div>
 
         <nc:Alert ID="ucAlert" runat="server" />
 
-        <div class="row g-4">
-            <!-- Cột trái: Thông tin tổng quan -->
-            <div class="col-lg-4">
-                <div class="card text-center h-100">
+        <div class="row g-3 profile-grid">
+
+            <div class="col-lg-3">
+                <div class="card text-center profile-left-card">
                     <div class="mb-3">
-                        <div class="tg-avatar-btn" onclick="TgAvatarCropper.triggerPick()" title="Nhấn để đổi ảnh đại diện kiểu Telegram">
+                        <div class="tg-avatar-btn" onclick="TgAvatarCropper.triggerPick()" title="Nhấn để đổi ảnh đại diện">
                             <asp:Image ID="imgAvatar" runat="server" AlternateText="Ảnh đại diện" />
                             <div class="tg-avatar-overlay">
-                                <span style="font-size:22px;line-height:1;">📷</span>
                                 <span>Đổi ảnh</span>
                             </div>
                         </div>
                         <input type="file" id="tgAvatarPicker" accept=".jpg,.jpeg,.png,.webp" style="display:none;" />
                         <asp:HiddenField ID="hfCroppedAvatar" runat="server" />
                         <asp:Button ID="btnSaveCroppedAvatar" runat="server" Style="display:none;" CausesValidation="false" OnClick="btnSaveCroppedAvatar_Click" />
-                        <div class="small mt-1" style="color:var(--muted-foreground);">Nhấn vào ảnh để cắt &amp; phóng to như Telegram</div>
+                        <div class="small mt-2" style="color:var(--muted-foreground);">Nhấn vào ảnh để thay đổi</div>
                     </div>
                     <h2 class="h5 fw-bold mb-1"><asp:Literal ID="litDisplayName" runat="server" /></h2>
-                    <div class="small mb-2" style="color:var(--muted-foreground);">@<asp:Literal ID="litUsername" runat="server" /></div>
-                    <div class="d-flex justify-content-center mb-3">
+                    <div class="small" style="color:var(--muted-foreground);">@<asp:Literal ID="litUsername" runat="server" /></div>
+                    <div class="d-none">
                         <nc:UserBadge ID="ucPreviewBadge" runat="server" />
                     </div>
-                    <div class="small text-start p-3 rounded" style="background:var(--muted);">
-                        <div class="mb-1"><strong>Vai trò:</strong> <asp:Literal ID="litRole" runat="server" /></div>
-                        <div class="mb-1"><strong>Trạng thái:</strong> <span class="badge badge-success"><asp:Literal ID="litStatus" runat="server" /></span></div>
-                        <div><strong>Tham gia:</strong> <asp:Literal ID="litCreatedAt" runat="server" /></div>
+                    <div class="profile-meta-list">
+                        <div class="profile-meta-row">
+                            <span class="profile-meta-label">Vai trò</span>
+                            <span id="lblRoleVi" class="profile-meta-value"><asp:Literal ID="litRole" runat="server" /></span>
+                        </div>
+                        <div class="profile-meta-row">
+                            <span class="profile-meta-label">Trạng thái</span>
+                            <span id="lblStatusVi" class="profile-meta-value" style="color:var(--success);"><asp:Literal ID="litStatus" runat="server" /></span>
+                        </div>
+                        <div class="profile-meta-row">
+                            <span class="profile-meta-label">Tham gia</span>
+                            <span class="profile-meta-value"><asp:Literal ID="litCreatedAt" runat="server" /></span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Cột phải: Form cập nhật & Đổi mật khẩu -->
-            <div class="col-lg-8 d-flex flex-column gap-4">
-                <!-- Form 1: Cập nhật hồ sơ (ProfileGroup) -->
-                <div class="card">
-                    <h3 class="h5 fw-bold mb-3" style="color:var(--primary);">Cập nhật thông tin cá nhân</h3>
+            <div class="col-lg-9 d-flex flex-column gap-3">
+
+                <div class="card profile-right-card profile-info-card">
+                    <h3 class="h5 fw-bold mb-3" style="color:var(--foreground);">Cập nhật thông tin cá nhân</h3>
 
                     <asp:ValidationSummary ID="vsProfile" runat="server"
                         ValidationGroup="ProfileGroup"
@@ -100,58 +293,71 @@
                         HeaderText="Vui lòng kiểm tra thông tin hồ sơ:"
                         DisplayMode="BulletList" />
 
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label" for="<%= txtFullName.ClientID %>">Họ và tên <span class="text-danger">*</span></label>
-                            <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" MaxLength="100" />
-                            <asp:RequiredFieldValidator ID="rfvFullName" runat="server"
-                                ControlToValidate="txtFullName" ValidationGroup="ProfileGroup"
-                                ErrorMessage="Vui lòng nhập họ và tên."
-                                CssClass="val-error" Display="Dynamic" />
+                    <div class="profile-info-fields">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="<%= txtFullName.ClientID %>">Họ và tên <span class="text-danger">*</span></label>
+                                <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" MaxLength="100" />
+                                <asp:RequiredFieldValidator ID="rfvFullName" runat="server"
+                                    ControlToValidate="txtFullName" ValidationGroup="ProfileGroup"
+                                    ErrorMessage="Vui lòng nhập họ và tên."
+                                    CssClass="val-error" Display="Dynamic" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="<%= txtEmail.ClientID %>">Email <span class="text-danger">*</span></label>
+                                <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" CssClass="form-control" MaxLength="120" />
+                                <asp:RequiredFieldValidator ID="rfvEmail" runat="server"
+                                    ControlToValidate="txtEmail" ValidationGroup="ProfileGroup"
+                                    ErrorMessage="Vui lòng nhập email."
+                                    CssClass="val-error" Display="Dynamic" />
+                                <asp:RegularExpressionValidator ID="revEmail" runat="server"
+                                    ControlToValidate="txtEmail" ValidationGroup="ProfileGroup"
+                                    ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$"
+                                    ErrorMessage="Email không đúng định dạng."
+                                    CssClass="val-error" Display="Dynamic" />
+                                <asp:CustomValidator ID="cvEmailUnique" runat="server"
+                                    ControlToValidate="txtEmail" ValidationGroup="ProfileGroup"
+                                    OnServerValidate="cvEmailUnique_ServerValidate"
+                                    ErrorMessage="Email này đã được sử dụng bởi tài khoản khác."
+                                    CssClass="val-error" Display="Dynamic" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="<%= txtPhone.ClientID %>">Số điện thoại</label>
+                                <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" MaxLength="10" inputmode="numeric" placeholder="vd: 0901234567" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
+                                <asp:RegularExpressionValidator ID="revPhone" runat="server"
+                                    ControlToValidate="txtPhone" ValidationGroup="ProfileGroup"
+                                    ValidationExpression="^\d{10}$"
+                                    ErrorMessage="Số điện thoại phải gồm đúng 10 chữ số."
+                                    CssClass="val-error" Display="Dynamic" />
+                            </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label" for="<%= txtEmail.ClientID %>">Email <span class="text-danger">*</span></label>
-                            <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" CssClass="form-control" MaxLength="120" />
-                            <asp:RequiredFieldValidator ID="rfvEmail" runat="server"
-                                ControlToValidate="txtEmail" ValidationGroup="ProfileGroup"
-                                ErrorMessage="Vui lòng nhập email."
-                                CssClass="val-error" Display="Dynamic" />
-                            <asp:RegularExpressionValidator ID="revEmail" runat="server"
-                                ControlToValidate="txtEmail" ValidationGroup="ProfileGroup"
-                                ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$"
-                                ErrorMessage="Email không đúng định dạng."
-                                CssClass="val-error" Display="Dynamic" />
-                            <asp:CustomValidator ID="cvEmailUnique" runat="server"
-                                ControlToValidate="txtEmail" ValidationGroup="ProfileGroup"
-                                OnServerValidate="cvEmailUnique_ServerValidate"
-                                ErrorMessage="Email này đã được sử dụng bởi tài khoản khác."
-                                CssClass="val-error" Display="Dynamic" />
+                        <div class="profile-avatar-field">
+                            <label class="form-label" for="<%= fuAvatar.ClientID %>">Ảnh đại diện</label>
+                            <asp:FileUpload ID="fuAvatar" runat="server" CssClass="d-none" accept=".jpg,.jpeg,.png,.webp" />
+                            <div class="nc-avatar-upload">
+                                <div class="nc-avatar-preview-box">
+                                    <img id="imgAvatarPreview" src="" alt="Ảnh đại diện" />
+                                </div>
+                                <div class="nc-avatar-meta">
+                                    <div id="lblAvatarFileName" class="small fw-medium text-truncate" style="color:var(--foreground);">Ảnh đại diện hiện tại</div>
+                                    <div class="small" style="color:var(--muted-foreground);">Hỗ trợ JPG, PNG, WEBP · Tối đa 5 MB</div>
+                                </div>
+                                <div class="nc-avatar-actions">
+                                    <label class="nc-pick-btn" for="<%= fuAvatar.ClientID %>">Đổi ảnh</label>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label" for="<%= txtPhone.ClientID %>">Số điện thoại</label>
-                            <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" MaxLength="15" placeholder="vd: 0901234567" />
-                            <asp:RegularExpressionValidator ID="revPhone" runat="server"
-                                ControlToValidate="txtPhone" ValidationGroup="ProfileGroup"
-                                ValidationExpression="^(0|\+84)[0-9]{9,10}$"
-                                ErrorMessage="Số điện thoại Việt Nam không hợp lệ."
-                                CssClass="val-error" Display="Dynamic" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="<%= fuAvatar.ClientID %>">Ảnh đại diện (.jpg, .png, .webp)</label>
-                            <asp:FileUpload ID="fuAvatar" runat="server" CssClass="form-control" accept=".jpg,.jpeg,.png,.webp" />
-                            <div class="small mt-1" style="color:var(--muted-foreground);">Tối đa 5 MB. Để trống nếu không muốn đổi ảnh.</div>
-                        </div>
-
-                        <div class="col-12">
+                        <div class="d-none">
                             <label class="form-label" for="<%= txtBio.ClientID %>">Giới thiệu bản thân</label>
-                            <asp:TextBox ID="txtBio" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control" MaxLength="300" placeholder="Viết vài dòng về bạn..." />
+                            <asp:TextBox ID="txtBio" runat="server" TextMode="MultiLine" Rows="2" CssClass="form-control" MaxLength="300" placeholder="Viết vài dòng về bạn..." />
                         </div>
                     </div>
 
-                    <div class="mt-3">
+                    <div class="profile-card-actions">
                         <asp:Button ID="btnSaveProfile" runat="server"
                             Text="Lưu thay đổi"
                             CssClass="btn btn-primary"
@@ -160,9 +366,8 @@
                     </div>
                 </div>
 
-                <!-- Form 2: Đổi mật khẩu (PasswordGroup) -->
-                <div class="card">
-                    <h3 class="h5 fw-bold mb-3" style="color:var(--primary);">🔒 Đổi mật khẩu</h3>
+                <div class="card profile-right-card">
+                    <h3 class="h5 fw-bold mb-3" style="color:var(--foreground);">Đổi mật khẩu</h3>
 
                     <asp:ValidationSummary ID="vsPassword" runat="server"
                         ValidationGroup="PasswordGroup"
@@ -211,7 +416,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-3">
+                    <div class="profile-card-actions">
                         <asp:Button ID="btnChangePassword" runat="server"
                             Text="Cập nhật mật khẩu"
                             CssClass="btn btn-secondary"
@@ -223,7 +428,6 @@
         </div>
     </div>
 
-    <!-- Modal cắt ảnh đại diện tròn kiểu Telegram Web K -->
     <div class="modal fade" id="tgAvatarModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" style="max-width:410px;">
             <div class="modal-content" style="background:var(--card);color:var(--foreground);border-radius:16px;">
@@ -252,4 +456,37 @@
     </div>
 
     <script src="<%: ResolveUrl("~/Assets/js/avatar-cropper.js") %>"></script>
+    <script>
+        (function () {
+            var roleMap = {
+                'User': 'Người dùng',
+                'Admin': 'Quản trị viên'
+            };
+            var statusMap = {
+                'Active': 'Đang hoạt động',
+                'Inactive': 'Ngưng hoạt động',
+                'Locked': 'Đã khóa',
+                'Banned': 'Đã khóa'
+            };
+            var roleEl = document.getElementById('lblRoleVi');
+            if (roleEl) {
+                var r = roleEl.textContent.trim();
+                if (roleMap[r]) roleEl.textContent = roleMap[r];
+            }
+            var statusEl = document.getElementById('lblStatusVi');
+            if (statusEl) {
+                var s = statusEl.textContent.trim();
+                if (statusMap[s]) {
+                    statusEl.textContent = statusMap[s];
+                    if (s !== 'Active') statusEl.style.color = 'var(--destructive)';
+                }
+            }
+
+            var currentAvatar = document.getElementById('<%= imgAvatar.ClientID %>');
+            var previewAvatar = document.getElementById('imgAvatarPreview');
+            if (currentAvatar && previewAvatar && currentAvatar.src) {
+                previewAvatar.src = currentAvatar.src;
+            }
+        })();
+    </script>
 </asp:Content>
