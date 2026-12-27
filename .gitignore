@@ -1,0 +1,22 @@
+# Visual Studio / ASP.NET WebForms
+.vs/
+bin/
+obj/
+packages/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.cache
+
+# Runtime uploads & temp files
+NovaChat/Uploads/*
+!NovaChat/Uploads/.gitkeep
+
+# OS & Office temp
+Thumbs.db
+.DS_Store
+~$*.docx
+~$*.pptx
+~$*.xlsx

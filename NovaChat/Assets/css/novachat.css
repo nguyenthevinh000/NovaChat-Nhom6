@@ -1,0 +1,201 @@
+/* ==========================================================================
+   NovaChat Design System — Áp dụng Design Tokens từ DThU Kit (#00568c / #003a61)
+   + Hỗ trợ Light Mode (mặc định chuẩn ĐH Đồng Tháp) & Dark Mode (CodeLab IN4529)
+   ========================================================================== */
+:root {
+    --bs-primary: #00568c;
+    --bs-primary-rgb: 0, 86, 140;
+    --bs-link-color: #00568c;
+    --radius: 0.5rem;
+    --background: #f8f8fa;
+    --page-from: #ecf8ff;
+    --page-to: #ffffff;
+    --card: #ffffff;
+    --foreground: #16202b;
+    --muted: #edf1f5;
+    --muted-foreground: #586573;
+    --border: #d7dee6;
+    --border-strong: #bfc9d4;
+    --primary: #00568c;
+    --primary-hover: #004470;
+    --primary-foreground: #ffffff;
+    --accent: #e8f0f7;
+    --accent-foreground: #023f68;
+    --sidebar: #003a61;
+    --sidebar-foreground: #d6e4ef;
+    --sidebar-active: #295a7a;
+    --success: #0b7a71;
+    --warning: #96601b;
+    --destructive: #c4342b;
+    --shadow-sm: 0 1px 2px rgba(16, 28, 44, 0.08);
+    --shadow-lg: 0 10px 24px rgba(16, 28, 44, 0.12), 0 2px 6px rgba(16, 28, 44, 0.06);
+}
+
+[data-theme="dark"] {
+    --background: #0b1623;
+    --page-from: #0d1d30;
+    --page-to: #0b1623;
+    --card: #132438;
+    --foreground: #f1f5f9;
+    --muted: #1b314b;
+    --muted-foreground: #9fb3c8;
+    --border: #253f5e;
+    --border-strong: #35567c;
+    --primary: #2b82c9;
+    --primary-hover: #3b93db;
+    --accent: #1a3552;
+    --accent-foreground: #e0f2fe;
+    --sidebar: #07121f;
+    --sidebar-foreground: #cbd5e1;
+    --sidebar-active: #163a5f;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background: linear-gradient(180deg, var(--page-from) 0%, var(--background) 280px);
+    color: var(--foreground);
+    line-height: 1.55;
+    min-height: 100vh;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Topbar (Site.Master) */
+.topbar {
+    height: 60px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 19px;
+    color: var(--primary);
+    text-decoration: none !important;
+}
+
+.brand img { width: 32px; height: 32px; }
+
+.nav-links { display: flex; align-items: center; gap: 6px; }
+.nav-link {
+    padding: 7px 13px;
+    border-radius: var(--radius);
+    color: var(--muted-foreground);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none !important;
+}
+.nav-link:hover, .nav-link.active { background: var(--accent); color: var(--accent-foreground); }
+
+/* Layout & Cards */
+.container { max-width: 1160px; margin: 0 auto; padding: 24px; }
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Buttons & Forms */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none !important;
+}
+.btn:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--muted); color: var(--foreground); border-color: var(--border); }
+.btn-secondary:hover { background: var(--accent); }
+.btn-danger { background: var(--destructive); color: #fff; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-sm { padding: 5px 11px; font-size: 12.5px; }
+
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 5px; color: var(--foreground); }
+.form-control {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 14px;
+}
+.form-control:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+
+.val-error { color: var(--destructive); font-size: 12.5px; display: block; margin-top: 4px; }
+.alert { padding: 11px 15px; border-radius: var(--radius); margin-bottom: 14px; font-size: 14px; border: 1px solid var(--border); }
+.alert-info { background: var(--accent); color: var(--accent-foreground); }
+.alert-success { background: rgba(11, 122, 113, 0.12); color: var(--success); border-color: var(--success); }
+.alert-danger { background: rgba(196, 52, 43, 0.12); color: var(--destructive); border-color: var(--destructive); }
+
+/* Badges & Tables */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+.badge-primary { background: var(--accent); color: var(--accent-foreground); }
+.badge-success { background: rgba(11, 122, 113, 0.15); color: var(--success); }
+.badge-warning { background: rgba(150, 96, 27, 0.15); color: var(--warning); }
+.badge-danger  { background: rgba(196, 52, 43, 0.15); color: var(--destructive); }
+
+.grid-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.grid-table th { background: var(--muted); color: var(--foreground); text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); }
+.grid-table td { padding: 10px 13px; border-bottom: 1px solid var(--border); }
+
+/* Admin Layout (Sidebar chuẩn DThU Kit #003a61) */
+.admin-layout { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.admin-sidebar {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.admin-nav-link {
+    display: block;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    color: var(--sidebar-foreground);
+    font-weight: 500;
+    font-size: 14px;
+    text-decoration: none !important;
+}
+.admin-nav-link:hover, .admin-nav-link.active { background: var(--sidebar-active); color: #fff; }
+.admin-content { padding: 28px; }
+
+/* Todo Starter Box */
+.todo-box {
+    border: 2px dashed var(--primary);
+    background: var(--accent);
+    color: var(--accent-foreground);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+    .admin-layout { grid-template-columns: 1fr; }
+}

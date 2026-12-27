@@ -1,0 +1,32 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Admin.Master.cs" Inherits="NovaChat.AdminMaster" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - NovaChat Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="<%: ResolveUrl("~/Assets/css/novachat.css") %>" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="admin-layout">
+            <aside class="admin-sidebar">
+                <div style="font-size:18px;font-weight:700;color:#fff;padding:8px 12px;margin-bottom:12px;">
+                    🛡️ NovaChat Admin
+                </div>
+                <a class="admin-nav-link" href="<%: ResolveUrl("~/Admin/Dashboard.aspx") %>">📊 Tổng quan hệ thống</a>
+                <a class="admin-nav-link" href="<%: ResolveUrl("~/Admin/ManageUsers.aspx") %>">👤 Quản lý người dùng</a>
+                <a class="admin-nav-link" href="<%: ResolveUrl("~/Admin/ManageGroups.aspx") %>">💬 Quản lý phòng nhóm</a>
+                <a class="admin-nav-link" href="<%: ResolveUrl("~/Admin/ManageReports.aspx") %>">🚩 Báo cáo vi phạm</a>
+                <div style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,0.15);">
+                    <a class="admin-nav-link" href="<%: ResolveUrl("~/Default.aspx") %>">⬅️ Về trang chủ</a>
+                </div>
+            </aside>
+            <section class="admin-content">
+                <asp:ContentPlaceHolder ID="AdminContent" runat="server" />
+            </section>
+        </div>
+    </form>
+</body>
+</html>
