@@ -198,6 +198,84 @@ namespace NovaChat.DAL
             }
         }
 
+        public static int GetPendingReceivedCount(int userId)
+        {
+            if (userId <= 0) return 0;
+            using (var db = new NovaChatDbContext())
+            {
+                return db.Friendships.Count(f => f.AddresseeId == userId && f.Status == "Pending");
+            }
+        }
+
+        public static List<FriendItem> GetBlockedUsers(int userId)
+        {
+            using (var db = new NovaChatDbContext())
+            {
+                return (from f in db.Friendships
+                        where f.RequesterId == userId && f.Status == "Blocked"
+                        join u in db.Users on f.AddresseeId equals u.UserId
+                        orderby f.UpdatedAt descending
+                        select new FriendItem
+                        {
+                            FriendshipId = f.FriendshipId,
+                            UserId = u.UserId,
+                            Username = u.Username,
+                            FullName = u.FullName,
+                            Email = u.Email,
+                            AvatarUrl = string.IsNullOrEmpty(u.AvatarUrl) ? "Assets/images/avatar-default.svg" : u.AvatarUrl,
+                            Bio = u.Bio,
+                            IsOnline = u.IsOnline,
+                            RelationStatus = "Blocked"
+                        }).ToList();
+            }
+        }
+
+        public static bool BlockUser(int blockerId, int targetUserId)
+        {
+            if (blockerId <= 0 || targetUserId <= 0 || blockerId == targetUserId) return false;
+            using (var db = new NovaChatDbContext())
+            {
+                var rel = db.Friendships.FirstOrDefault(f =>
+                    (f.RequesterId == blockerId && f.AddresseeId == targetUserId) ||
+                    (f.RequesterId == targetUserId && f.AddresseeId == blockerId));
+
+                if (rel != null)
+                {
+                    rel.RequesterId = blockerId;
+                    rel.AddresseeId = targetUserId;
+                    rel.Status = "Blocked";
+                    rel.UpdatedAt = DateTime.Now;
+                }
+                else
+                {
+                    db.Friendships.Add(new Friendship
+                    {
+                        RequesterId = blockerId,
+                        AddresseeId = targetUserId,
+                        Status = "Blocked",
+                        CreatedAt = DateTime.Now,
+                        UpdatedAt = DateTime.Now
+                    });
+                }
+                db.SaveChanges();
+                return true;
+            }
+        }
+
+        public static bool UnblockUser(int friendshipId, int blockerId)
+        {
+            using (var db = new NovaChatDbContext())
+            {
+                var rel = db.Friendships.FirstOrDefault(f =>
+                    f.FriendshipId == friendshipId && f.RequesterId == blockerId && f.Status == "Blocked");
+                if (rel == null) return false;
+
+                db.Friendships.Remove(rel);
+                db.SaveChanges();
+                return true;
+            }
+        }
+
         public static int GetOrCreatePrivateConversation(int userId1, int userId2)
         {
             using (var db = new NovaChatDbContext())

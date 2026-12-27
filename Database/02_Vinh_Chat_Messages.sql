@@ -35,9 +35,11 @@ CREATE TABLE dbo.Messages (
     MessageType     NVARCHAR(20)  NOT NULL CONSTRAINT DF_Messages_Type DEFAULT N'Text'
                                            CONSTRAINT CK_Messages_Type CHECK (MessageType IN (N'Text', N'Image', N'File', N'System')),
     AttachmentUrl   NVARCHAR(300) NULL,
-    AttachmentName  NVARCHAR(200) NULL,
-    IsRecalled      BIT           NOT NULL CONSTRAINT DF_Messages_IsRecalled DEFAULT 0,
-    SentAt          DATETIME      NOT NULL CONSTRAINT DF_Messages_SentAt DEFAULT GETDATE()
+    AttachmentName   NVARCHAR(200) NULL,
+    IsRecalled       BIT           NOT NULL CONSTRAINT DF_Messages_IsRecalled DEFAULT 0,
+    IsPinned         BIT           NOT NULL CONSTRAINT DF_Messages_IsPinned DEFAULT 0,
+    ReplyToMessageId INT           NULL     CONSTRAINT FK_Messages_ReplyTo FOREIGN KEY REFERENCES dbo.Messages(MessageId),
+    SentAt           DATETIME      NOT NULL CONSTRAINT DF_Messages_SentAt DEFAULT GETDATE()
 );
 GO
 
@@ -87,4 +89,9 @@ GO
 
 INSERT INTO dbo.MessageReactions (MessageId, UserId, Emoji)
 VALUES (6, 3, N'👍'), (6, 4, N'❤️'), (8, 2, N'👍');
+GO
+
+-- Ghim 1 tin nhắn mẫu và tạo 1 tin trả lời trích dẫn mẫu
+UPDATE dbo.Messages SET IsPinned = 1 WHERE MessageId = 6;
+UPDATE dbo.Messages SET ReplyToMessageId = 6 WHERE MessageId = 7;
 GO

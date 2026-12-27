@@ -91,6 +91,8 @@ namespace NovaChat.Models
         [StringLength(200)]
         public string AttachmentName { get; set; }
         public bool IsRecalled { get; set; }
+        public bool IsPinned { get; set; }
+        public int? ReplyToMessageId { get; set; }
         public DateTime SentAt { get; set; }
     }
 
@@ -179,6 +181,11 @@ namespace NovaChat.Models
         public string AttachmentUrl { get; set; }
         public string AttachmentName { get; set; }
         public bool IsRecalled { get; set; }
+        public bool IsPinned { get; set; }
+        public int? ReplyToMessageId { get; set; }
+        public string ReplySenderName { get; set; }
+        public string ReplyContent { get; set; }
+        public List<string> SeenByNames { get; set; } = new List<string>();
         public DateTime SentAt { get; set; }
         public string SentAtFormatted { get; set; }
         public bool IsMine { get; set; }

@@ -15,6 +15,7 @@ namespace NovaChat
         protected Button btnTabFriends;
         protected Button btnTabRequests;
         protected Button btnTabSearch;
+        protected Button btnTabBlocked;
 
         protected Repeater rptFriends;
         protected Panel pnlNoFriends;
@@ -25,6 +26,9 @@ namespace NovaChat
         protected TextBox txtSearchKeyword;
         protected Repeater rptSearch;
         protected Panel pnlNoSearch;
+
+        protected Repeater rptBlocked;
+        protected Panel pnlNoBlocked;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -57,6 +61,12 @@ namespace NovaChat
             rptSearch.DataSource = users;
             rptSearch.DataBind();
             pnlNoSearch.Visible = users.Count == 0;
+
+            var blocked = FriendDAL.GetBlockedUsers(userId);
+            rptBlocked.DataSource = blocked;
+            rptBlocked.DataBind();
+            pnlNoBlocked.Visible = blocked.Count == 0;
+            btnTabBlocked.Text = string.Format("🚫 Đã chặn ({0})", blocked.Count);
         }
 
         private void UpdateTabStyles(int activeIndex)
@@ -65,6 +75,7 @@ namespace NovaChat
             btnTabFriends.CssClass = activeIndex == 0 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
             btnTabRequests.CssClass = activeIndex == 1 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
             btnTabSearch.CssClass = activeIndex == 2 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+            btnTabBlocked.CssClass = activeIndex == 3 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
         }
 
         protected string ResolveAvatar(object avatarObj)
@@ -114,6 +125,11 @@ namespace NovaChat
                     bool removed = FriendDAL.RemoveFriendship(argId, userId);
                     ucAlert.Show(removed ? "Đã hủy kết bạn." : "Không thể hủy kết bạn.", removed ? "success" : "danger");
                 }
+                else if (e.CommandName == "Block")
+                {
+                    bool blocked = FriendDAL.BlockUser(userId, argId);
+                    ucAlert.Show(blocked ? "Đã chặn người dùng này." : "Không thể chặn người dùng.", blocked ? "info" : "danger");
+                }
             }
             catch (Exception ex)
             {
@@ -122,6 +138,21 @@ namespace NovaChat
 
             BindAll();
             UpdateTabStyles(0);
+        }
+
+        protected void rptBlocked_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            int userId = SessionHelper.CurrentUserId;
+            int fid;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out fid)) return;
+
+            if (e.CommandName == "Unblock")
+            {
+                bool ok = FriendDAL.UnblockUser(fid, userId);
+                ucAlert.Show(ok ? "Đã bỏ chặn người dùng." : "Không thể bỏ chặn.", ok ? "success" : "danger");
+            }
+            BindAll();
+            UpdateTabStyles(3);
         }
 
         protected void rptPending_ItemCommand(object source, RepeaterCommandEventArgs e)

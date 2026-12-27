@@ -17,6 +17,7 @@
             <asp:Button ID="btnTabFriends" runat="server" Text="Bạn bè" CssClass="btn btn-primary btn-sm" CausesValidation="false" OnClick="btnTab_Click" CommandArgument="0" />
             <asp:Button ID="btnTabRequests" runat="server" Text="Lời mời kết bạn" CssClass="btn btn-secondary btn-sm" CausesValidation="false" OnClick="btnTab_Click" CommandArgument="1" />
             <asp:Button ID="btnTabSearch" runat="server" Text="🔍 Tìm người dùng" CssClass="btn btn-secondary btn-sm" CausesValidation="false" OnClick="btnTab_Click" CommandArgument="2" />
+            <asp:Button ID="btnTabBlocked" runat="server" Text="🚫 Đã chặn" CssClass="btn btn-secondary btn-sm" CausesValidation="false" OnClick="btnTab_Click" CommandArgument="3" />
         </div>
 
         <asp:MultiView ID="mvFriends" runat="server" ActiveViewIndex="0">
@@ -49,6 +50,9 @@
                                         <asp:LinkButton ID="btnUnfriend" runat="server" CommandName="Remove" CommandArgument='<%# Eval("FriendshipId") %>'
                                             CssClass="btn btn-secondary btn-sm" CausesValidation="false"
                                             OnClientClick="return confirm('Bạn có chắc muốn hủy kết bạn?');">Hủy</asp:LinkButton>
+                                        <asp:LinkButton ID="btnBlock" runat="server" CommandName="Block" CommandArgument='<%# Eval("UserId") %>'
+                                            CssClass="btn btn-danger btn-sm" CausesValidation="false" ToolTip="Chặn người dùng này"
+                                            OnClientClick="return confirm('Chặn người dùng này? Họ sẽ không thể nhắn tin 1-1 cho bạn.');">🚫</asp:LinkButton>
                                     </div>
                                 </div>
                             </div>
@@ -158,6 +162,37 @@
                         <div class="fs-2 mb-2">🔎</div>
                         <div class="fw-semibold mb-1">Không tìm thấy người dùng phù hợp</div>
                         <p class="small mb-0" style="color:var(--muted-foreground);">Thử tìm với từ khóa khác hoặc để trống để xem tất cả thành viên.</p>
+                    </asp:Panel>
+                </div>
+            </asp:View>
+
+            <!-- View 3: Danh sách đã chặn -->
+            <asp:View ID="viewBlocked" runat="server">
+                <div class="card">
+                    <h2 class="h6 fw-bold mb-3">Danh sách người dùng đã chặn</h2>
+                    <asp:Repeater ID="rptBlocked" runat="server" OnItemCommand="rptBlocked_ItemCommand">
+                        <HeaderTemplate><div class="d-flex flex-column gap-2"></HeaderTemplate>
+                        <ItemTemplate>
+                            <div class="p-3 rounded border d-flex flex-wrap align-items-center justify-content-between gap-3" style="border-color:var(--border) !important;background:var(--background);">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src='<%# ResolveAvatar(Eval("AvatarUrl")) %>' alt="avatar"
+                                         style="width:44px;height:44px;border-radius:50%;object-fit:cover;opacity:0.7;" />
+                                    <div>
+                                        <div class="fw-bold"><%# Server.HtmlEncode(Convert.ToString(Eval("FullName"))) %></div>
+                                        <div class="small" style="color:var(--muted-foreground);">@<%# Server.HtmlEncode(Convert.ToString(Eval("Username"))) %></div>
+                                    </div>
+                                </div>
+                                <asp:LinkButton ID="btnUnblock" runat="server" CommandName="Unblock" CommandArgument='<%# Eval("FriendshipId") %>'
+                                    CssClass="btn btn-secondary btn-sm" CausesValidation="false">🔓 Bỏ chặn</asp:LinkButton>
+                            </div>
+                        </ItemTemplate>
+                        <FooterTemplate></div></FooterTemplate>
+                    </asp:Repeater>
+
+                    <asp:Panel ID="pnlNoBlocked" runat="server" Visible="false" CssClass="text-center py-5">
+                        <div class="fs-2 mb-2">🛡️</div>
+                        <div class="fw-semibold mb-1">Bạn chưa chặn ai</div>
+                        <p class="small mb-0" style="color:var(--muted-foreground);">Người dùng bị chặn sẽ không thể nhắn tin riêng 1-1 cho bạn.</p>
                     </asp:Panel>
                 </div>
             </asp:View>

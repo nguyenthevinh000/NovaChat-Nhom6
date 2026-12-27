@@ -49,10 +49,27 @@ namespace NovaChat.Handlers
                         int mCid = ParseInt(context.Request["cid"]);
                         if (!ChatDAL.IsMember(mCid, uid))
                         {
-                            context.Response.Write(serializer.Serialize(new { ok = false, error = "Bạn không có quyền xem cuộc trò chuyện này." }));
+                            context.Response.Write(serializer.Serialize(new { ok = false, error = "Không có quyền truy cập." }));
                             return;
                         }
-                        context.Response.Write(serializer.Serialize(new { ok = true, members = ChatDAL.GetConversationMembers(mCid) }));
+                        context.Response.Write(serializer.Serialize(new
+                        {
+                            ok = true,
+                            myRole = ChatDAL.GetMemberRole(mCid, uid),
+                            isBlocked = ChatDAL.IsDirectBlocked(mCid, uid),
+                            members = ChatDAL.GetConversationMembers(mCid),
+                            addableFriends = ChatDAL.GetAddableFriendsForGroup(mCid, uid)
+                        }));
+                        break;
+
+                    case "media":
+                        int medCid = ParseInt(context.Request["cid"]);
+                        if (!ChatDAL.IsMember(medCid, uid))
+                        {
+                            context.Response.Write(serializer.Serialize(new { ok = false, error = "Không có quyền truy cập." }));
+                            return;
+                        }
+                        context.Response.Write(serializer.Serialize(new { ok = true, items = ChatDAL.GetSharedMedia(medCid) }));
                         break;
 
                     case "messages":
@@ -64,8 +81,19 @@ namespace NovaChat.Handlers
                             context.Response.Write(serializer.Serialize(new { ok = false, error = "Không có quyền truy cập." }));
                             return;
                         }
-                        var msgs = ChatDAL.GetMessages(cid, uid, afterId, q);
-                        context.Response.Write(serializer.Serialize(new { ok = true, currentUserId = uid, messages = msgs }));
+                        bool readAdvanced;
+                        var msgs = ChatDAL.GetMessages(cid, uid, afterId, q, out readAdvanced);
+                        if (readAdvanced)
+                        {
+                            hub.Clients.Group("conv-" + cid).conversationRead(cid, SessionHelper.CurrentFullName);
+                        }
+                        context.Response.Write(serializer.Serialize(new
+                        {
+                            ok = true,
+                            currentUserId = uid,
+                            isBlocked = ChatDAL.IsDirectBlocked(cid, uid),
+                            messages = msgs
+                        }));
                         break;
 
                     case "send":
@@ -75,8 +103,15 @@ namespace NovaChat.Handlers
                             context.Response.Write(serializer.Serialize(new { ok = false, error = "Bạn không thuộc cuộc trò chuyện này." }));
                             return;
                         }
+                        if (ChatDAL.IsDirectBlocked(sCid, uid))
+                        {
+                            context.Response.Write(serializer.Serialize(new { ok = false, error = "Không thể gửi tin nhắn vì cuộc trò chuyện này đang bị chặn." }));
+                            return;
+                        }
 
                         string content = (context.Request["content"] ?? string.Empty).Trim();
+                        int replyRaw = ParseInt(context.Request["replyToId"]);
+                        int? replyToId = replyRaw > 0 ? (int?)replyRaw : null;
                         string msgType = "Text";
                         string attachmentUrl = null;
                         string attachmentName = null;
@@ -91,6 +126,7 @@ namespace NovaChat.Handlers
                             }
 
                             string ext = Path.GetExtension(file.FileName ?? "").ToLowerInvariant();
+                            if (string.IsNullOrEmpty(ext) && (file.ContentType ?? "").StartsWith("image/")) ext = ".png";
                             if (!AllowedExts.Contains(ext))
                             {
                                 context.Response.Write(serializer.Serialize(new { ok = false, error = "Định dạng tệp không được hỗ trợ." }));
@@ -100,12 +136,12 @@ namespace NovaChat.Handlers
                             string uploadDir = context.Server.MapPath("~/Uploads");
                             if (!Directory.Exists(uploadDir)) Directory.CreateDirectory(uploadDir);
 
-                            string cleanFile = Regex.Replace(Path.GetFileName(file.FileName ?? "file"), @"[^a-zA-Z0-9._-]", "_");
+                            string cleanFile = Regex.Replace(Path.GetFileName(file.FileName ?? "pasted" + ext), @"[^a-zA-Z0-9._-]", "_");
                             string savedName = DateTime.Now.ToString("yyyyMMddHHmmss_") + Guid.NewGuid().ToString("N").Substring(0, 6) + "_" + cleanFile;
                             file.SaveAs(Path.Combine(uploadDir, savedName));
 
                             attachmentUrl = "Uploads/" + savedName;
-                            attachmentName = Path.GetFileName(file.FileName);
+                            attachmentName = Path.GetFileName(file.FileName ?? cleanFile);
                             msgType = ImageExts.Contains(ext) ? "Image" : "File";
                         }
 
@@ -115,22 +151,23 @@ namespace NovaChat.Handlers
                             return;
                         }
 
-                        var savedMsg = ChatDAL.SendMessage(sCid, uid, content, msgType, attachmentUrl, attachmentName);
-
-                        // Phát sự kiện SignalR thời gian thực đến toàn bộ thành viên trong phòng
+                        var savedMsg = ChatDAL.SendMessage(sCid, uid, content, msgType, attachmentUrl, attachmentName, replyToId);
                         hub.Clients.Group("conv-" + sCid).receiveMessage(savedMsg);
-
                         context.Response.Write(serializer.Serialize(new { ok = true, message = savedMsg }));
                         break;
 
                     case "recall":
                         int rMid = ParseInt(context.Request["mid"]);
                         int recalledCid = ChatDAL.RecallMessage(rMid, uid);
-                        if (recalledCid > 0)
-                        {
-                            hub.Clients.Group("conv-" + recalledCid).messageRecalled(recalledCid, rMid);
-                        }
+                        if (recalledCid > 0) hub.Clients.Group("conv-" + recalledCid).messageRecalled(recalledCid, rMid);
                         context.Response.Write(serializer.Serialize(new { ok = recalledCid > 0 }));
+                        break;
+
+                    case "pin":
+                        int pMid = ParseInt(context.Request["mid"]);
+                        int pinnedCid = ChatDAL.TogglePinMessage(pMid, uid);
+                        if (pinnedCid > 0) hub.Clients.Group("conv-" + pinnedCid).pinUpdated(pinnedCid);
+                        context.Response.Write(serializer.Serialize(new { ok = pinnedCid > 0 }));
                         break;
 
                     case "react":
@@ -139,12 +176,40 @@ namespace NovaChat.Handlers
                         if (!string.IsNullOrEmpty(emoji) && emoji.Length <= 8)
                         {
                             int reactedCid = ChatDAL.ToggleReaction(eMid, uid, emoji);
-                            if (reactedCid > 0)
-                            {
-                                hub.Clients.Group("conv-" + reactedCid).reactionUpdated(reactedCid, eMid);
-                            }
+                            if (reactedCid > 0) hub.Clients.Group("conv-" + reactedCid).reactionUpdated(reactedCid, eMid);
                         }
                         context.Response.Write(serializer.Serialize(new { ok = true }));
+                        break;
+
+                    case "renamegroup":
+                        int rnCid = ParseInt(context.Request["cid"]);
+                        string newTitle = (context.Request["title"] ?? "").Trim();
+                        bool renamed = ChatDAL.RenameGroup(rnCid, uid, newTitle);
+                        if (renamed) hub.Clients.Group("conv-" + rnCid).groupUpdated(rnCid);
+                        context.Response.Write(serializer.Serialize(new { ok = renamed }));
+                        break;
+
+                    case "addmember":
+                        int amCid = ParseInt(context.Request["cid"]);
+                        int targetAdd = ParseInt(context.Request["userId"]);
+                        bool added = ChatDAL.AddGroupMember(amCid, uid, targetAdd);
+                        if (added) hub.Clients.Group("conv-" + amCid).groupUpdated(amCid);
+                        context.Response.Write(serializer.Serialize(new { ok = added }));
+                        break;
+
+                    case "removemember":
+                        int rmCid = ParseInt(context.Request["cid"]);
+                        int targetRm = ParseInt(context.Request["userId"]);
+                        bool removed = ChatDAL.RemoveGroupMember(rmCid, uid, targetRm);
+                        if (removed) hub.Clients.Group("conv-" + rmCid).groupUpdated(rmCid);
+                        context.Response.Write(serializer.Serialize(new { ok = removed, error = removed ? null : "Chỉ Trưởng nhóm/Admin mới có quyền xóa thành viên." }));
+                        break;
+
+                    case "leavegroup":
+                        int lvCid = ParseInt(context.Request["cid"]);
+                        bool left = ChatDAL.LeaveGroup(lvCid, uid);
+                        if (left) hub.Clients.Group("conv-" + lvCid).groupUpdated(lvCid);
+                        context.Response.Write(serializer.Serialize(new { ok = left }));
                         break;
 
                     case "report":
@@ -159,14 +224,23 @@ namespace NovaChat.Handlers
                         context.Response.Write(serializer.Serialize(new { ok = true }));
                         break;
 
+                    case "unreadsummary":
+                        context.Response.Write(serializer.Serialize(new
+                        {
+                            ok = true,
+                            unreadMessages = ChatDAL.GetTotalUnreadCount(uid),
+                            pendingFriends = FriendDAL.GetPendingReceivedCount(uid)
+                        }));
+                        break;
+
                     default:
                         context.Response.Write(serializer.Serialize(new { ok = false, error = "Action không hợp lệ." }));
                         break;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                context.Response.Write(serializer.Serialize(new { ok = false, error = ex.Message }));
+                context.Response.Write(serializer.Serialize(new { ok = false, error = "Đã xảy ra lỗi xử lý yêu cầu. Vui lòng thử lại." }));
             }
         }
 

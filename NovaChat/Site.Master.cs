@@ -16,6 +16,8 @@ namespace NovaChat
         protected HyperLink lnkFriends;
         protected HyperLink lnkProfile;
         protected HyperLink lnkAdmin;
+        protected Label lblChatBadge;
+        protected Label lblFriendBadge;
         protected LinkButton btnLogout;
 
         protected void Page_Load(object sender, EventArgs e)
@@ -47,6 +49,24 @@ namespace NovaChat
             imgRailAvatar.ToolTip = SessionHelper.CurrentFullName + " (" + SessionHelper.CurrentRole + ")";
 
             lnkAdmin.Visible = SessionHelper.IsAdmin;
+
+            try
+            {
+                int unreadMsgs = ChatDAL.GetTotalUnreadCount(SessionHelper.CurrentUserId);
+                if (lblChatBadge != null)
+                {
+                    lblChatBadge.Visible = unreadMsgs > 0;
+                    lblChatBadge.Text = unreadMsgs > 99 ? "99+" : unreadMsgs.ToString();
+                }
+
+                int pendingFriends = FriendDAL.GetPendingReceivedCount(SessionHelper.CurrentUserId);
+                if (lblFriendBadge != null)
+                {
+                    lblFriendBadge.Visible = pendingFriends > 0;
+                    lblFriendBadge.Text = pendingFriends > 99 ? "99+" : pendingFriends.ToString();
+                }
+            }
+            catch { }
 
             string path = (Request.AppRelativeCurrentExecutionFilePath ?? string.Empty).ToLowerInvariant();
             SetActive(lnkChat, path.EndsWith("/chat.aspx"));

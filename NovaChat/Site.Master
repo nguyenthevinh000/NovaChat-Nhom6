@@ -41,10 +41,12 @@
                     <asp:HyperLink ID="lnkChat" runat="server" NavigateUrl="~/Chat.aspx" CssClass="rail-btn" ToolTip="Trò chuyện">
                         <span class="rail-icon">💬</span>
                         <span class="rail-label">Chat</span>
+                        <asp:Label ID="lblChatBadge" runat="server" CssClass="rail-badge" Visible="false" />
                     </asp:HyperLink>
                     <asp:HyperLink ID="lnkFriends" runat="server" NavigateUrl="~/Friends.aspx" CssClass="rail-btn" ToolTip="Bạn bè &amp; Danh bạ">
                         <span class="rail-icon">👥</span>
                         <span class="rail-label">Bạn bè</span>
+                        <asp:Label ID="lblFriendBadge" runat="server" CssClass="rail-badge" Visible="false" />
                     </asp:HyperLink>
                     <asp:HyperLink ID="lnkProfile" runat="server" NavigateUrl="~/Profile.aspx" CssClass="rail-btn" ToolTip="Hồ sơ cá nhân">
                         <span class="rail-icon">👤</span>
