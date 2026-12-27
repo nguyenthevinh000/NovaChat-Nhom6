@@ -6,11 +6,7 @@ using NovaChat.Models;
 
 namespace NovaChat.DAL
 {
-    /// <summary>
-    /// PHẦN CỦA NGUYỄN THẾ VINH (0024417794 — Nhóm trưởng)
-    /// Tầng truy cập dữ liệu Chat sử dụng Entity Framework 6 (NovaChatDbContext) và LINQ.
-    /// Hỗ trợ: Reply/Quote, Seen (✓✓), Pin, Shared Media, Group Management, Block check, Unread Badge.
-    /// </summary>
+
     public static class ChatDAL
     {
         public static List<User> GetAcceptedFriends(int userId)
@@ -470,7 +466,6 @@ namespace NovaChat.DAL
                     ? db.MessageReactions.Where(r => msgIds.Contains(r.MessageId)).ToList()
                     : new List<MessageReaction>();
 
-                // Thông tin đã xem của các thành viên khác
                 var otherReaders = (from cm in db.ConversationMembers
                                     join u in db.Users on cm.UserId equals u.UserId
                                     where cm.ConversationId == conversationId && cm.UserId != currentUserId && cm.LastReadMessageId.HasValue

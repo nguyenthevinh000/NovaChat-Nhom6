@@ -5,9 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace NovaChat.Helpers
 {
-    /// <summary>
-    /// Bộ lọc tự động phát hiện và che ngôn từ tục tĩu / xúc phạm trong tin nhắn.
-    /// </summary>
+
     public static class ProfanityFilter
     {
         private static readonly string[] BadWords =

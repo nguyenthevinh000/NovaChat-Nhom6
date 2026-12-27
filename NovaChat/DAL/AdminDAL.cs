@@ -6,11 +6,7 @@ using NovaChat.Models;
 
 namespace NovaChat.DAL
 {
-    /// <summary>
-    /// PHẦN CỦA TRẦN HỮU LỢI (0024417924)
-    /// Triển khai DAL bằng Entity Framework 6 (NovaChatDbContext) + LINQ:
-    /// thống kê Dashboard, quản lý người dùng (Admin), quản lý phòng nhóm, UserReports và ActivityLogs.
-    /// </summary>
+
     public static class AdminDAL
     {
         public static DashboardStats GetDashboardStats()
@@ -140,7 +136,6 @@ namespace NovaChat.DAL
                 var group = db.Conversations.FirstOrDefault(c => c.ConversationId == conversationId && c.IsGroup);
                 if (group == null) return false;
 
-                // ON DELETE CASCADE trong SQL Server sẽ tự động xóa ConversationMembers, Messages và MessageReactions
                 db.Conversations.Remove(group);
                 db.SaveChanges();
                 return true;

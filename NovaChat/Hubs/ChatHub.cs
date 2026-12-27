@@ -3,10 +3,7 @@ using Microsoft.AspNet.SignalR;
 
 namespace NovaChat.Hubs
 {
-    /// <summary>
-    /// PHẦN CỦA NGUYỄN THẾ VINH (0024417794 — Nhóm trưởng)
-    /// ASP.NET SignalR Hub cho nhắn tin thời gian thực (WebSocket).
-    /// </summary>
+
     public class ChatHub : Hub
     {
         public Task JoinConversation(int conversationId)

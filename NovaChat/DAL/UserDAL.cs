@@ -7,10 +7,7 @@ using NovaChat.Models;
 
 namespace NovaChat.DAL
 {
-    /// <summary>
-    /// PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865)
-    /// Tầng truy cập dữ liệu bảng Users sử dụng Entity Framework 6 + LINQ.
-    /// </summary>
+
     public static class UserDAL
     {
         public static User Authenticate(string usernameOrEmail, string password)
@@ -131,6 +128,50 @@ namespace NovaChat.DAL
 
                 if (!SecurityHelper.VerifyPassword(currentPassword, user.PasswordHash))
                     return false;
+
+                user.PasswordHash = SecurityHelper.HashPassword(newPassword);
+                db.SaveChanges();
+                return true;
+            }
+        }
+
+        public static User FindForPasswordReset(string username, string email, string phone)
+        {
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(email))
+                return null;
+
+            string cleanUsername = username.Trim().ToLower();
+            string cleanEmail = email.Trim().ToLower();
+            string cleanPhone = (phone ?? string.Empty).Trim();
+
+            using (var db = new NovaChatDbContext())
+            {
+                var user = db.Users.FirstOrDefault(u =>
+                    u.Username.ToLower() == cleanUsername &&
+                    u.Email.ToLower() == cleanEmail);
+
+                if (user == null)
+                    return null;
+
+                if (!string.IsNullOrWhiteSpace(user.Phone))
+                {
+                    if (!string.Equals(user.Phone.Trim(), cleanPhone, StringComparison.Ordinal))
+                        return null;
+                }
+
+                return user;
+            }
+        }
+
+        public static bool ResetPassword(int userId, string newPassword)
+        {
+            if (userId <= 0 || string.IsNullOrEmpty(newPassword))
+                return false;
+
+            using (var db = new NovaChatDbContext())
+            {
+                var user = db.Users.FirstOrDefault(u => u.UserId == userId);
+                if (user == null) return false;
 
                 user.PasswordHash = SecurityHelper.HashPassword(newPassword);
                 db.SaveChanges();

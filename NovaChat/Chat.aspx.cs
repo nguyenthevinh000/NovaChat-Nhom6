@@ -7,10 +7,7 @@ using NovaChat.Helpers;
 
 namespace NovaChat
 {
-    /// <summary>
-    /// PHẦN CỦA NGUYỄN THẾ VINH (0024417794 — Nhóm trưởng)
-    /// Trang Chat realtime 1-1 & nhóm (SignalR + EF6 + LINQ + Bootstrap 5).
-    /// </summary>
+
     public partial class ChatPage : System.Web.UI.Page
     {
         protected Panel pnlChatWorkspace;

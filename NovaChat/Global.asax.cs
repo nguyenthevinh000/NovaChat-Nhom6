@@ -19,7 +19,7 @@ namespace NovaChat
             }
             catch
             {
-                // Ignore cleanup errors on session expiration
+
             }
         }
     }

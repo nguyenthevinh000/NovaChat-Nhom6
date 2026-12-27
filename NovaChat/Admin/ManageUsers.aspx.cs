@@ -7,7 +7,7 @@ using NovaChat.Models;
 
 namespace NovaChat.Admin
 {
-    // PHẦN CỦA TRẦN HỮU LỢI (0024417924)
+
     public partial class ManageUsersPage : System.Web.UI.Page
     {
         protected ucAlert ucAlert;

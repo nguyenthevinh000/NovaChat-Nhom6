@@ -81,6 +81,7 @@
     <Content Include="Controls\ucUserBadge.ascx" />
     <Content Include="Default.aspx" />
     <Content Include="Login.aspx" />
+    <Content Include="ForgotPassword.aspx" />
     <Content Include="Register.aspx" />
     <Content Include="Profile.aspx" />
     <Content Include="Friends.aspx" />
@@ -105,6 +106,7 @@
     <Compile Include="Hubs\ChatHub.cs" />
     <Compile Include="Helpers\SecurityHelper.cs" />
     <Compile Include="Helpers\SessionHelper.cs" />
+    <Compile Include="Helpers\EmailHelper.cs" />
     <Compile Include="Helpers\ProfanityFilter.cs" />
     <Compile Include="DAL\DbHelper.cs" />
     <Compile Include="DAL\UserDAL.cs" />
@@ -133,6 +135,10 @@
     </Compile>
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ForgotPassword.aspx.cs">
+      <DependentUpon>ForgotPassword.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Register.aspx.cs">

@@ -3,7 +3,7 @@ using System.Web.UI.WebControls;
 
 namespace NovaChat.Controls
 {
-    // PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865) — UserControl thông báo dùng chung
+
     public partial class ucAlert : System.Web.UI.UserControl
     {
         protected Panel pnlAlert;

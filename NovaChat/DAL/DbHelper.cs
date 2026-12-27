@@ -5,9 +5,7 @@ using System.Data.SqlClient;
 
 namespace NovaChat.DAL
 {
-    /// <summary>
-    /// Lớp dùng chung cho cả 3 thành viên truy vấn SQL Server (chống SQL Injection bằng SqlParameter).
-    /// </summary>
+
     public static class DbHelper
     {
         public static string ConnectionString

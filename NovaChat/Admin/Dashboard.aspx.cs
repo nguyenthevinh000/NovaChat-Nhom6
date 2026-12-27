@@ -5,7 +5,7 @@ using NovaChat.Models;
 
 namespace NovaChat.Admin
 {
-    // PHẦN CỦA TRẦN HỮU LỢI (0024417924)
+
     public partial class DashboardPage : System.Web.UI.Page
     {
         protected Literal litTotalUsers;

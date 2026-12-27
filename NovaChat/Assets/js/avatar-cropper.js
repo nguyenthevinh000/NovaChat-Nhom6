@@ -2,7 +2,7 @@
     let img = null;
     let scale = 1;
     let minScale = 1;
-    let rotation = 0; // degrees: 0, 90, 180, 270
+    let rotation = 0;
     let offsetX = 0;
     let offsetY = 0;
     let dragging = false;
@@ -71,11 +71,9 @@
         const ctx = canvas.getContext("2d");
         ctx.clearRect(0, 0, VIEW_SIZE, VIEW_SIZE);
 
-        // Background
         ctx.fillStyle = "#0b1623";
         ctx.fillRect(0, 0, VIEW_SIZE, VIEW_SIZE);
 
-        // Draw transformed image
         ctx.save();
         ctx.translate(VIEW_SIZE / 2 + offsetX, VIEW_SIZE / 2 + offsetY);
         ctx.rotate((rotation * Math.PI) / 180);
@@ -83,7 +81,6 @@
         ctx.drawImage(img, -img.width / 2, -img.height / 2);
         ctx.restore();
 
-        // Telegram-style dark mask with circular cutout
         ctx.save();
         ctx.fillStyle = "rgba(11, 22, 35, 0.62)";
         ctx.beginPath();
@@ -91,7 +88,6 @@
         ctx.arc(VIEW_SIZE / 2, VIEW_SIZE / 2, CIRCLE_RADIUS, 0, Math.PI * 2, true);
         ctx.fill();
 
-        // Crisp circular border ring
         ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -124,7 +120,6 @@
         const canvas = $("tgCropCanvas");
         if (!canvas) return;
 
-        // Pointer drag (mouse + touch)
         canvas.addEventListener("pointerdown", function (e) {
             dragging = true;
             startX = e.clientX - offsetX;
@@ -140,7 +135,6 @@
         canvas.addEventListener("pointerup", function () { dragging = false; });
         canvas.addEventListener("pointercancel", function () { dragging = false; });
 
-        // Wheel zoom
         canvas.addEventListener("wheel", function (e) {
             e.preventDefault();
             if (!img) return;
@@ -152,7 +146,6 @@
             draw();
         }, { passive: false });
 
-        // Zoom slider
         const slider = $("tgZoomRange");
         if (slider) {
             slider.addEventListener("input", function () {
@@ -161,7 +154,6 @@
             });
         }
 
-        // Rotate 90 deg
         const btnRotate = $("btnTgRotate");
         if (btnRotate) {
             btnRotate.addEventListener("click", function () {
@@ -170,7 +162,6 @@
             });
         }
 
-        // Confirm & submit cropped avatar immediately
         const btnConfirm = $("btnTgConfirmAvatar");
         if (btnConfirm) {
             btnConfirm.addEventListener("click", function () {
@@ -188,7 +179,6 @@
             });
         }
 
-        // Trigger file input from clicking avatar circle
         const picker = $("tgAvatarPicker");
         if (picker) {
             picker.addEventListener("change", function () {
@@ -199,7 +189,6 @@
             });
         }
 
-        // Also hook existing FileUpload so picking there opens Telegram cropper too
         const fu = document.querySelector("input[type='file'][id$='fuAvatar']");
         if (fu) {
             fu.addEventListener("change", function () {

@@ -9,11 +9,11 @@ using NovaChat.Models;
 
 namespace NovaChat
 {
-    // PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865)
+
     public partial class ProfilePage : System.Web.UI.Page
     {
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
-        private const int MaxAvatarBytes = 5 * 1024 * 1024; // 5 MB
+        private const int MaxAvatarBytes = 5 * 1024 * 1024;
 
         protected ucAlert ucAlert;
         protected Image imgAvatar;

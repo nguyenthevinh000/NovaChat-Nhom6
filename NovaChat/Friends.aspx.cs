@@ -7,7 +7,7 @@ using NovaChat.Helpers;
 
 namespace NovaChat
 {
-    // PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865)
+
     public partial class FriendsPage : System.Web.UI.Page
     {
         protected ucAlert ucAlert;
@@ -55,7 +55,7 @@ namespace NovaChat
             rptPending.DataSource = pending;
             rptPending.DataBind();
             pnlNoPending.Visible = pending.Count == 0;
-            btnTabRequests.Text = string.Format("Lời mời kết bạn ({0})", pending.Count);
+            btnTabRequests.Text = string.Format("Lời mời ({0})", pending.Count);
 
             var users = FriendDAL.SearchUsers(userId, txtSearchKeyword.Text);
             rptSearch.DataSource = users;
@@ -66,16 +66,16 @@ namespace NovaChat
             rptBlocked.DataSource = blocked;
             rptBlocked.DataBind();
             pnlNoBlocked.Visible = blocked.Count == 0;
-            btnTabBlocked.Text = string.Format("🚫 Đã chặn ({0})", blocked.Count);
+            btnTabBlocked.Text = string.Format("Đã chặn ({0})", blocked.Count);
         }
 
         private void UpdateTabStyles(int activeIndex)
         {
             mvFriends.ActiveViewIndex = activeIndex;
-            btnTabFriends.CssClass = activeIndex == 0 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
-            btnTabRequests.CssClass = activeIndex == 1 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
-            btnTabSearch.CssClass = activeIndex == 2 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
-            btnTabBlocked.CssClass = activeIndex == 3 ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+            btnTabFriends.CssClass = activeIndex == 0 ? "ftab-btn ftab-active" : "ftab-btn";
+            btnTabRequests.CssClass = activeIndex == 1 ? "ftab-btn ftab-active" : "ftab-btn";
+            btnTabSearch.CssClass = activeIndex == 2 ? "ftab-btn ftab-active" : "ftab-btn";
+            btnTabBlocked.CssClass = activeIndex == 3 ? "ftab-btn ftab-active" : "ftab-btn";
         }
 
         protected string ResolveAvatar(object avatarObj)
@@ -101,6 +101,13 @@ namespace NovaChat
 
         protected void btnSearch_Click(object sender, EventArgs e)
         {
+            BindAll();
+            UpdateTabStyles(2);
+        }
+
+        protected void btnClearSearch_Click(object sender, EventArgs e)
+        {
+            txtSearchKeyword.Text = string.Empty;
             BindAll();
             UpdateTabStyles(2);
         }

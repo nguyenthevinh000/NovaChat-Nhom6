@@ -12,10 +12,7 @@ using NovaChat.Hubs;
 
 namespace NovaChat.Handlers
 {
-    /// <summary>
-    /// PHẦN CỦA NGUYỄN THẾ VINH (0024417794 — Nhóm trưởng)
-    /// Generic Handler xử lý JSON API cho Chat + phát sự kiện SignalR thời gian thực.
-    /// </summary>
+
     public class ChatHandler : IHttpHandler, IRequiresSessionState
     {
         private static readonly string[] ImageExts = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
@@ -151,7 +148,6 @@ namespace NovaChat.Handlers
                             return;
                         }
 
-                        // Tự động kiểm tra & che từ tục tĩu + gửi báo cáo cho Admin
                         System.Collections.Generic.List<string> badWords;
                         bool hasProfanity = ProfanityFilter.ContainsProfanity(content, out badWords);
                         string finalContent = hasProfanity ? ProfanityFilter.Censor(content) : content;

@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NovaChat.Models
 {
-    // === PHẦN CSDL & ENTITY CỦA THÀNH (0024417865) ===
+
     [Table("Users")]
     public class User
     {
@@ -26,9 +26,9 @@ namespace NovaChat.Models
         [StringLength(300)]
         public string Bio { get; set; }
         [Required, StringLength(20)]
-        public string Role { get; set; }      // "User" | "Admin"
+        public string Role { get; set; }
         [Required, StringLength(20)]
-        public string Status { get; set; }    // "Active" | "Locked"
+        public string Status { get; set; }
         public bool IsOnline { get; set; }
         public DateTime LastSeen { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -47,7 +47,6 @@ namespace NovaChat.Models
         public DateTime UpdatedAt { get; set; }
     }
 
-    // === PHẦN CSDL & ENTITY CỦA VINH (0024417794) ===
     [Table("Conversations")]
     public class Conversation
     {
@@ -108,7 +107,6 @@ namespace NovaChat.Models
         public DateTime CreatedAt { get; set; }
     }
 
-    // === PHẦN CSDL & ENTITY CỦA LỢI (0024417924) ===
     [Table("UserReports")]
     public class UserReport
     {
@@ -142,7 +140,6 @@ namespace NovaChat.Models
         public DateTime CreatedAt { get; set; }
     }
 
-    // === DTOs / VIEW MODELS DÙNG CHO LINQ & GIAO DIỆN ===
     public class FriendItem
     {
         public int FriendshipId { get; set; }

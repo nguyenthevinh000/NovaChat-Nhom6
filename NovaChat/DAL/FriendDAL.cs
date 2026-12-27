@@ -6,10 +6,7 @@ using NovaChat.Models;
 
 namespace NovaChat.DAL
 {
-    /// <summary>
-    /// PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865)
-    /// Tầng truy cập dữ liệu bảng Friendships sử dụng Entity Framework 6 + LINQ.
-    /// </summary>
+
     public static class FriendDAL
     {
         public static List<FriendItem> GetFriends(int userId)

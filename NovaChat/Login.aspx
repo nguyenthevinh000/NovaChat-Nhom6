@@ -2,11 +2,11 @@
 <%@ Register Src="~/Controls/ucAlert.ascx" TagPrefix="nc" TagName="Alert" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container py-4" style="max-width:500px;">
-        <div class="card shadow-sm">
+    <div class="d-flex align-items-center justify-content-center px-3 py-4" style="min-height:calc(100vh - 72px);">
+        <div class="card border-0 w-100" style="max-width:440px;border-radius:20px;padding:32px 28px;box-shadow:var(--shadow-lg);">
             <div class="text-center mb-3">
-                <img src="<%: ResolveUrl("~/Assets/images/logo.svg") %>" alt="NovaChat" style="width:48px;height:48px;" class="mb-2" />
-                <h1 class="h4 fw-bold mb-1" style="color:var(--primary);">Đăng nhập NovaChat</h1>
+                <img src="<%: ResolveUrl("~/Assets/images/logo.svg?v=2") %>" alt="NovaChat" style="width:52px;height:52px;" class="mb-2" />
+                <h1 class="h4 fw-bold mb-1" style="color:var(--foreground);">Đăng nhập NovaChat</h1>
                 <p class="small mb-0" style="color:var(--muted-foreground);">Chào mừng bạn quay lại hệ thống nhắn tin trực tuyến</p>
             </div>
 
@@ -29,7 +29,10 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="<%= txtPassword.ClientID %>">Mật khẩu <span class="text-danger">*</span></label>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label mb-0" for="<%= txtPassword.ClientID %>">Mật khẩu <span class="text-danger">*</span></label>
+                    <a href="<%: ResolveUrl("~/ForgotPassword.aspx") %>" class="small fw-semibold">Quên mật khẩu?</a>
+                </div>
                 <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" />
                 <asp:RequiredFieldValidator ID="rfvPassword" runat="server"
                     ControlToValidate="txtPassword"

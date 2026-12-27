@@ -4,7 +4,7 @@ using System.Web.UI.WebControls;
 
 namespace NovaChat.Controls
 {
-    // PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865) — UserControl huy hiệu người dùng
+
     public partial class ucUserBadge : System.Web.UI.UserControl
     {
         protected Literal litName;

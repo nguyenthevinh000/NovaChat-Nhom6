@@ -2,10 +2,11 @@
 <%@ Register Src="~/Controls/ucAlert.ascx" TagPrefix="nc" TagName="Alert" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container py-4" style="max-width:600px;">
-        <div class="card shadow-sm">
+    <div class="d-flex align-items-center justify-content-center px-3 py-4" style="min-height:calc(100vh - 72px);">
+        <div class="card border-0 w-100" style="max-width:560px;border-radius:20px;padding:32px 28px;box-shadow:var(--shadow-lg);">
             <div class="text-center mb-3">
-                <h1 class="h4 fw-bold mb-1" style="color:var(--primary);">📝 Đăng ký tài khoản NovaChat</h1>
+                <img src="<%: ResolveUrl("~/Assets/images/logo.svg?v=2") %>" alt="NovaChat" style="width:50px;height:50px;" class="mb-2" />
+                <h1 class="h4 fw-bold mb-1" style="color:var(--foreground);">Đăng ký tài khoản</h1>
                 <p class="small mb-0" style="color:var(--muted-foreground);">Tạo tài khoản miễn phí để kết bạn và nhắn tin trực tuyến</p>
             </div>
 
@@ -67,11 +68,11 @@
 
                 <div class="col-md-6">
                     <label class="form-label" for="<%= txtPhone.ClientID %>">Số điện thoại (VN)</label>
-                    <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="vd: 0901234567" MaxLength="15" />
+                    <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="vd: 0901234567" MaxLength="10" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" />
                     <asp:RegularExpressionValidator ID="revPhone" runat="server"
                         ControlToValidate="txtPhone" ValidationGroup="RegisterGroup"
-                        ValidationExpression="^(0|\+84)[0-9]{9,10}$"
-                        ErrorMessage="Số điện thoại Việt Nam không hợp lệ (vd: 0901234567)."
+                        ValidationExpression="^\d{10}$"
+                        ErrorMessage="Số điện thoại phải gồm đúng 10 chữ số (vd: 0901234567)."
                         CssClass="val-error" Display="Dynamic" />
                 </div>
 

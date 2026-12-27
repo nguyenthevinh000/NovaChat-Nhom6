@@ -15,7 +15,7 @@ namespace NovaChat
 
         protected void Page_Init(object sender, EventArgs e)
         {
-            // Bắt buộc đăng nhập với quyền Admin khi truy cập /Admin/*
+
             SessionHelper.RequireAdmin(Response);
         }
 

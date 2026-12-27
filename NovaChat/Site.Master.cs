@@ -91,7 +91,7 @@ namespace NovaChat
                 }
                 catch
                 {
-                    // Không chặn đăng xuất nếu DB tạm lỗi
+
                 }
             }
             SessionHelper.SignOut();

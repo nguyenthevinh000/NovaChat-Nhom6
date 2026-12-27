@@ -6,7 +6,7 @@ using NovaChat.Helpers;
 
 namespace NovaChat
 {
-    // PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865)
+
     public partial class LoginPage : System.Web.UI.Page
     {
         protected ucAlert ucAlert;
@@ -22,9 +22,16 @@ namespace NovaChat
                 return;
             }
 
-            if (!IsPostBack && Request.QueryString["registered"] == "1")
+            if (!IsPostBack)
             {
-                ucAlert.Show("Đăng ký tài khoản thành công! Vui lòng đăng nhập để bắt đầu sử dụng.", "success");
+                if (Request.QueryString["registered"] == "1")
+                {
+                    ucAlert.Show("Đăng ký tài khoản thành công! Vui lòng đăng nhập để bắt đầu sử dụng.", "success");
+                }
+                else if (Request.QueryString["reset"] == "1")
+                {
+                    ucAlert.Show("Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.", "success");
+                }
             }
         }
 

@@ -6,7 +6,7 @@ using NovaChat.Helpers;
 
 namespace NovaChat
 {
-    // PHẦN CỦA NGUYỄN THỊ NGỌC THANH (0024417865)
+
     public partial class RegisterPage : System.Web.UI.Page
     {
         protected ucAlert ucAlert;
