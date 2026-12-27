@@ -151,9 +151,20 @@ namespace NovaChat.Handlers
                             return;
                         }
 
-                        var savedMsg = ChatDAL.SendMessage(sCid, uid, content, msgType, attachmentUrl, attachmentName, replyToId);
+                        // Tự động kiểm tra & che từ tục tĩu + gửi báo cáo cho Admin
+                        System.Collections.Generic.List<string> badWords;
+                        bool hasProfanity = ProfanityFilter.ContainsProfanity(content, out badWords);
+                        string finalContent = hasProfanity ? ProfanityFilter.Censor(content) : content;
+
+                        var savedMsg = ChatDAL.SendMessage(sCid, uid, finalContent, msgType, attachmentUrl, attachmentName, replyToId);
+                        if (hasProfanity)
+                        {
+                            string autoReason = "[Hệ thống tự động phát hiện] Tin nhắn chứa ngôn từ tục tĩu/không phù hợp (" + badWords.Count + " từ vi phạm).";
+                            ChatDAL.ReportUser(uid, uid, savedMsg.MessageId, autoReason, SecurityHelper.GetClientIp(context.Request));
+                        }
+
                         hub.Clients.Group("conv-" + sCid).receiveMessage(savedMsg);
-                        context.Response.Write(serializer.Serialize(new { ok = true, message = savedMsg }));
+                        context.Response.Write(serializer.Serialize(new { ok = true, censored = hasProfanity, message = savedMsg }));
                         break;
 
                     case "recall":
@@ -214,13 +225,15 @@ namespace NovaChat.Handlers
 
                     case "report":
                         int reportedUid = ParseInt(context.Request["reportedUserId"]);
+                        int reportMidRaw = ParseInt(context.Request["messageId"]);
+                        int? reportMid = reportMidRaw > 0 ? (int?)reportMidRaw : null;
                         string reason = (context.Request["reason"] ?? "").Trim();
                         if (reportedUid <= 0 || string.IsNullOrEmpty(reason))
                         {
                             context.Response.Write(serializer.Serialize(new { ok = false, error = "Thiếu thông tin báo cáo." }));
                             return;
                         }
-                        ChatDAL.ReportUser(uid, reportedUid, reason, SecurityHelper.GetClientIp(context.Request));
+                        ChatDAL.ReportUser(uid, reportedUid, reportMid, reason, SecurityHelper.GetClientIp(context.Request));
                         context.Response.Write(serializer.Serialize(new { ok = true }));
                         break;
 

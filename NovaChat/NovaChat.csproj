@@ -105,6 +105,7 @@
     <Compile Include="Hubs\ChatHub.cs" />
     <Compile Include="Helpers\SecurityHelper.cs" />
     <Compile Include="Helpers\SessionHelper.cs" />
+    <Compile Include="Helpers\ProfanityFilter.cs" />
     <Compile Include="DAL\DbHelper.cs" />
     <Compile Include="DAL\UserDAL.cs" />
     <Compile Include="DAL\FriendDAL.cs" />

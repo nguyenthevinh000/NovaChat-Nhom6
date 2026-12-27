@@ -390,6 +390,8 @@
 
         const recallBtn = (m.IsMine && !m.IsRecalled)
             ? `<button type="button" class="msg-tool-btn" onclick="NovaChatApp.recall(${m.MessageId})">Thu hồi</button>` : "";
+        const reportBtn = (!m.IsMine && !m.IsRecalled)
+            ? `<button type="button" class="msg-tool-btn text-danger" onclick="NovaChatApp.openReportModal(${m.SenderId}, '${escapeHtml(m.SenderName).replace(/'/g, "\\'")}', ${m.MessageId}, '${escapeHtml((m.Content || "[" + m.MessageType + "]").slice(0, 80)).replace(/'/g, "\\'")}')">⚑ Báo cáo</button>` : "";
 
         const safeSnippet = escapeHtml((m.Content || "[" + m.MessageType + "]").slice(0, 80)).replace(/'/g, "\\'");
         const safeSender = escapeHtml(m.SenderName).replace(/'/g, "\\'");
@@ -413,6 +415,7 @@
                         <button type="button" class="msg-tool-btn" onclick="NovaChatApp.startReply(${m.MessageId}, '${safeSender}', '${safeSnippet}')">↩ Trả lời</button>
                         <button type="button" class="msg-tool-btn" onclick="NovaChatApp.pinMessage(${m.MessageId})">${m.IsPinned ? "Bỏ ghim" : "📌 Ghim"}</button>
                         ${recallBtn}
+                        ${reportBtn}
                     </div>` : ""}
                 </div>
             </div>`;
@@ -564,16 +567,47 @@
         }
     }
 
-    async function reportUser(uid, fullName) {
-        const reason = prompt(`Nhập lý do báo cáo "${fullName}" tới Quản trị viên:`);
-        if (!reason || !reason.trim()) return;
+    let reportTargetUid = 0;
+    let reportTargetMid = 0;
+    let reportModalInstance = null;
+
+    function openReportModal(uid, fullName, mid, snippet) {
+        reportTargetUid = uid;
+        reportTargetMid = mid || 0;
+        $("reportTargetName").textContent = fullName;
+        const prev = $("reportMsgPreview");
+        if (snippet) {
+            prev.style.display = "block";
+            prev.textContent = "Nội dung tin nhắn: \"" + snippet + "\"";
+        } else {
+            prev.style.display = "none";
+        }
+        $("txtReportNote").value = "";
+        const modalEl = $("reportModal");
+        if (modalEl && window.bootstrap) {
+            reportModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            reportModalInstance.show();
+        }
+    }
+
+    async function submitReport() {
+        const baseReason = $("ddlReportReason").value;
+        const extra = ($("txtReportNote").value || "").trim();
+        const fullReason = extra ? (baseReason + " — " + extra) : baseReason;
+
         const fd = new FormData();
         fd.append("action", "report");
-        fd.append("reportedUserId", uid);
-        fd.append("reason", reason.trim());
+        fd.append("reportedUserId", reportTargetUid);
+        if (reportTargetMid > 0) fd.append("messageId", reportTargetMid);
+        fd.append("reason", fullReason);
         const data = await apiPost(fd);
+        if (reportModalInstance) reportModalInstance.hide();
         if (data.ok) alert("Đã gửi báo cáo vi phạm đến Quản trị viên!");
         else alert(data.error || "Không thể gửi báo cáo.");
+    }
+
+    function reportUser(uid, fullName) {
+        openReportModal(uid, fullName, 0, "");
     }
 
     function switchRightTab(tab) {
@@ -687,6 +721,6 @@
         selectConversation, sendMessage, recall, pinMessage, react,
         startReply, cancelReply, clearAttachment, scrollToMessage,
         renameGroup, addMember, removeMember, leaveGroup,
-        reportUser, switchRightTab, toggleEmojiPicker, toggleSound, searchMessages
+        reportUser, openReportModal, submitReport, switchRightTab, toggleEmojiPicker, toggleSound, searchMessages
     };
 })();

@@ -600,10 +600,10 @@ namespace NovaChat.DAL
             }
         }
 
-        public static void ReportUser(int reporterId, int reportedUserId, string reason, string ipAddress)
+        public static void ReportUser(int reporterId, int reportedUserId, int? messageId, string reason, string ipAddress)
         {
-            AdminDAL.CreateReport(reporterId, reportedUserId, null, reason);
-            AdminDAL.LogActivity(reporterId, "REPORT_USER", "Báo cáo người dùng #" + reportedUserId + ": " + reason.Trim(), ipAddress);
+            AdminDAL.CreateReport(reporterId, reportedUserId, messageId, reason);
+            AdminDAL.LogActivity(reporterId, "REPORT_USER", "Báo cáo người dùng #" + reportedUserId + (messageId.HasValue ? " (Tin #" + messageId.Value + ")" : "") + ": " + reason.Trim(), ipAddress);
         }
     }
 }

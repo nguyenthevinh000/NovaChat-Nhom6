@@ -202,6 +202,39 @@
             </div>
         </div>
 
+        <!-- Bootstrap 5 Modal: Báo cáo tin nhắn / người dùng vi phạm -->
+        <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="background:var(--card);color:var(--foreground);">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">🚩 Báo cáo vi phạm</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="small mb-2">Đối tượng: <strong id="reportTargetName"></strong></div>
+                        <div id="reportMsgPreview" class="p-2 rounded small mb-3" style="display:none;background:var(--muted);"></div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Chọn lý do vi phạm</label>
+                            <select id="ddlReportReason" class="form-select form-select-sm">
+                                <option value="Ngôn từ tục tĩu / xúc phạm người khác">🤬 Ngôn từ tục tĩu / xúc phạm người khác</option>
+                                <option value="Spam tin nhắn / quảng cáo làm phiền">📢 Spam tin nhắn / quảng cáo làm phiền</option>
+                                <option value="Nội dung phản cảm / không phù hợp">⚠️ Nội dung phản cảm / không phù hợp</option>
+                                <option value="Giả mạo / lừa đảo">🕵️ Giả mạo / lừa đảo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">Ghi chú thêm (tùy chọn)</label>
+                            <textarea id="txtReportNote" rows="2" class="form-control form-control-sm" placeholder="Mô tả thêm chi tiết..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="NovaChatApp.submitReport()">🚩 Gửi báo cáo cho Admin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <script src="Assets/js/chat.js"></script>
     </asp:Panel>
 </asp:Content>
