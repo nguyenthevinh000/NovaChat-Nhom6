@@ -1,5 +1,6 @@
 using System;
 using System.Web;
+using NovaChat.DAL;
 using NovaChat.Models;
 
 namespace NovaChat.Helpers
@@ -26,19 +27,48 @@ namespace NovaChat.Helpers
 
         public static void SignOut()
         {
-            HttpContext.Current.Session.Clear();
-            HttpContext.Current.Session.Abandon();
+            if (HttpContext.Current != null && HttpContext.Current.Session != null)
+            {
+                HttpContext.Current.Session.Clear();
+                HttpContext.Current.Session.Abandon();
+            }
+        }
+
+        public static bool EnsureActiveAccount()
+        {
+            if (!IsLoggedIn) return false;
+            var u = UserDAL.GetById(CurrentUserId);
+            if (u == null || string.Equals(u.Status, "Locked", StringComparison.OrdinalIgnoreCase))
+            {
+                SignOut();
+                return false;
+            }
+            if (HttpContext.Current != null && HttpContext.Current.Session != null)
+            {
+                HttpContext.Current.Session["Role"] = u.Role;
+            }
+            return true;
         }
 
         public static void RequireLogin(HttpResponse response)
         {
-            if (!IsLoggedIn) response.Redirect("~/Login.aspx", true);
+            if (!EnsureActiveAccount())
+            {
+                response.Redirect("~/Login.aspx", true);
+            }
         }
 
         public static void RequireAdmin(HttpResponse response)
         {
-            if (!IsLoggedIn) response.Redirect("~/Login.aspx", true);
-            else if (!IsAdmin) response.Redirect("~/Default.aspx", true);
+            if (!EnsureActiveAccount())
+            {
+                response.Redirect("~/Login.aspx", true);
+                return;
+            }
+            if (!IsAdmin)
+            {
+                response.Redirect("~/Default.aspx", true);
+            }
         }
     }
 }

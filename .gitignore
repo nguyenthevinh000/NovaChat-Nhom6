@@ -13,6 +13,7 @@ packages/
 # Runtime uploads & temp files
 NovaChat/Uploads/*
 !NovaChat/Uploads/.gitkeep
+!NovaChat/Uploads/web.config
 
 # OS & Office temp
 Thumbs.db

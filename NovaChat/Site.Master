@@ -19,12 +19,12 @@
                 <span>NovaChat</span>
             </a>
 
-            <nav class="nav-links">
+            <asp:Panel ID="pnlNav" runat="server" CssClass="nav-links" Visible="false">
                 <a class="nav-link" href="<%: ResolveUrl("~/Chat.aspx") %>">💬 Trò chuyện</a>
                 <a class="nav-link" href="<%: ResolveUrl("~/Friends.aspx") %>">👥 Bạn bè</a>
                 <a class="nav-link" href="<%: ResolveUrl("~/Profile.aspx") %>">👤 Hồ sơ</a>
-                <a class="nav-link" href="<%: ResolveUrl("~/Admin/Dashboard.aspx") %>">🛡️ Quản trị</a>
-            </nav>
+                <asp:HyperLink ID="lnkAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx" CssClass="nav-link" Visible="false">🛡️ Quản trị</asp:HyperLink>
+            </asp:Panel>
 
             <div style="display:flex;align-items:center;gap:8px;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTheme()" title="Đổi giao diện Sáng/Tối">🌓</button>

@@ -1,4 +1,5 @@
 using System;
+using NovaChat.Helpers;
 
 namespace NovaChat
 {
@@ -6,6 +7,10 @@ namespace NovaChat
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (SessionHelper.IsLoggedIn)
+            {
+                Response.Redirect(SessionHelper.IsAdmin ? "~/Admin/Dashboard.aspx" : "~/Chat.aspx", true);
+            }
         }
     }
 }

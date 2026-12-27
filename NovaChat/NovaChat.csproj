@@ -70,6 +70,12 @@
     <Content Include="Assets\js\chat.js" />
     <Content Include="Assets\images\logo.svg" />
     <Content Include="Assets\images\avatar-default.svg" />
+    <Content Include="Assets\images\avatar-admin.svg" />
+    <Content Include="Assets\images\avatar-vinh.svg" />
+    <Content Include="Assets\images\avatar-thanh.svg" />
+    <Content Include="Assets\images\avatar-loi.svg" />
+    <Content Include="Assets\images\avatar-group.svg" />
+    <Content Include="Uploads\web.config" />
     <Content Include="Controls\ucAlert.ascx" />
     <Content Include="Controls\ucUserBadge.ascx" />
     <Content Include="Default.aspx" />

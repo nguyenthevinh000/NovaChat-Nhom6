@@ -41,21 +41,7 @@
 </asp:Content>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- Thanh chọn nhanh tài khoản demo khi nhánh Login chưa ghép -->
-    <asp:Panel ID="pnlDemoLogin" runat="server" Visible="false" CssClass="container py-4">
-        <div class="card shadow-sm mx-auto" style="max-width:520px;">
-            <h4 class="fw-bold mb-2" style="color:var(--primary);">🔐 Chọn tài khoản test nhanh (Module Chat — Vinh)</h4>
-            <p class="text-muted small mb-3">
-                Bạn chưa đăng nhập phiên hiện tại. Chọn nhanh 1 tài khoản mẫu bên dưới để kiểm thử SignalR realtime giữa 2 trình duyệt:
-            </p>
-            <div class="d-flex gap-2">
-                <asp:DropDownList ID="ddlDemoUsers" runat="server" CssClass="form-select" />
-                <asp:Button ID="btnDemoSignIn" runat="server" Text="Vào phòng Chat →" CssClass="btn btn-primary text-nowrap" OnClick="btnDemoSignIn_Click" />
-            </div>
-        </div>
-    </asp:Panel>
-
-    <asp:Panel ID="pnlChatWorkspace" runat="server" Visible="false">
+    <asp:Panel ID="pnlChatWorkspace" runat="server" Visible="true">
         <div class="chat-shell" data-userid="<%: CurrentUserId %>" data-fullname="<%: Server.HtmlEncode(CurrentUserFullName) %>">
             <!-- CỘT TRÁI: Danh sách cuộc trò chuyện -->
             <aside class="chat-pane-left">

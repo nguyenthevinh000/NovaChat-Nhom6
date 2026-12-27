@@ -26,9 +26,9 @@ namespace NovaChat.Handlers
             context.Response.ContentType = "application/json; charset=utf-8";
             var serializer = new JavaScriptSerializer();
 
-            if (!SessionHelper.IsLoggedIn)
+            if (!SessionHelper.EnsureActiveAccount())
             {
-                context.Response.Write(serializer.Serialize(new { ok = false, error = "Vui lòng đăng nhập hoặc chọn tài khoản demo để trò chuyện." }));
+                context.Response.Write(serializer.Serialize(new { ok = false, error = "Phiên đăng nhập đã hết hạn hoặc tài khoản bị khóa." }));
                 return;
             }
 

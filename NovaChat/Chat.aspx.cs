@@ -13,9 +13,6 @@ namespace NovaChat
     /// </summary>
     public partial class ChatPage : System.Web.UI.Page
     {
-        protected Panel pnlDemoLogin;
-        protected DropDownList ddlDemoUsers;
-        protected Button btnDemoSignIn;
         protected Panel pnlChatWorkspace;
         protected ucAlert ucAlert;
         protected TextBox txtGroupTitle;
@@ -27,42 +24,11 @@ namespace NovaChat
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!SessionHelper.IsLoggedIn)
-            {
-                pnlDemoLogin.Visible = true;
-                pnlChatWorkspace.Visible = false;
-                if (!IsPostBack)
-                {
-                    var users = ChatDAL.GetDemoUsers();
-                    ddlDemoUsers.Items.Clear();
-                    foreach (var u in users)
-                    {
-                        ddlDemoUsers.Items.Add(new ListItem(u.FullName + " (@" + u.Username + " - " + u.Role + ")", u.UserId.ToString()));
-                    }
-                }
-                return;
-            }
-
-            pnlDemoLogin.Visible = false;
-            pnlChatWorkspace.Visible = true;
+            SessionHelper.RequireLogin(Response);
 
             if (!IsPostBack)
             {
                 BindFriendsForGroup();
-            }
-        }
-
-        protected void btnDemoSignIn_Click(object sender, EventArgs e)
-        {
-            int uid;
-            if (int.TryParse(ddlDemoUsers.SelectedValue, out uid))
-            {
-                var user = ChatDAL.GetUserById(uid);
-                if (user != null)
-                {
-                    SessionHelper.SignIn(user);
-                    Response.Redirect("~/Chat.aspx", true);
-                }
             }
         }
 

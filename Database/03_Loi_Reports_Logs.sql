@@ -34,10 +34,16 @@ CREATE INDEX IX_ActivityLogs_CreatedAt ON dbo.ActivityLogs(CreatedAt DESC);
 GO
 
 -- Dữ liệu mẫu
-INSERT INTO dbo.UserReports (ReporterId, ReportedUserId, Reason, Status)
-VALUES (3, 4, N'Báo cáo thử nghiệm cho trang Quản trị Admin.', N'Pending');
+INSERT INTO dbo.UserReports (ReporterId, ReportedUserId, Reason, Status, AdminNote)
+VALUES
+(3, 6, N'Gửi nhiều lời mời kết bạn spam liên tục.', N'Pending', NULL),
+(5, 6, N'Ngôn từ chưa phù hợp trong nhóm lớp.', N'Reviewed', N'Đã gửi cảnh cáo đến tài khoản hoangnam.');
 GO
 
 INSERT INTO dbo.ActivityLogs (UserId, Action, Details, IpAddress)
-VALUES (1, N'INIT_DB', N'Khởi tạo dữ liệu mẫu NovaChatDB Nhóm 6', N'127.0.0.1');
+VALUES
+(1, N'INIT_DB', N'Khởi tạo cơ sở dữ liệu NovaChatDB Nhóm 6', N'127.0.0.1'),
+(2, N'CREATE_GROUP', N'Tạo phòng chat Nhóm 6 - BTL Web ASPX (NovaChat)', N'127.0.0.1'),
+(3, N'UPDATE_PROFILE', N'Cập nhật thông tin hồ sơ cá nhân', N'127.0.0.1'),
+(4, N'APPROVE_REPORT', N'Duyệt báo cáo vi phạm #2', N'127.0.0.1');
 GO

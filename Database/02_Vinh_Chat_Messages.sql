@@ -55,16 +55,36 @@ CREATE TABLE dbo.MessageReactions (
 GO
 
 -- Dữ liệu mẫu
-INSERT INTO dbo.Conversations (Title, IsGroup, CreatedBy)
-VALUES (NULL, 0, 2), (N'Nhóm 6 - BTL Web ASPX (NovaChat)', 1, 2);
+INSERT INTO dbo.Conversations (Title, IsGroup, AvatarUrl, CreatedBy, CreatedAt, UpdatedAt)
+VALUES
+(NULL, 0, NULL, 2, DATEADD(DAY, -3, GETDATE()), DATEADD(MINUTE, -5, GETDATE())),
+(NULL, 0, NULL, 2, DATEADD(DAY, -2, GETDATE()), DATEADD(MINUTE, -15, GETDATE())),
+(N'Nhóm 6 - BTL Web ASPX (NovaChat)', 1, N'Assets/images/avatar-group.svg', 2, DATEADD(DAY, -5, GETDATE()), DATEADD(MINUTE, -2, GETDATE())),
+(N'Lớp CNTT24B-IT - ĐH Đồng Tháp',    1, N'Assets/images/avatar-group.svg', 3, DATEADD(DAY, -7, GETDATE()), DATEADD(HOUR, -1, GETDATE()));
 GO
 
 INSERT INTO dbo.ConversationMembers (ConversationId, UserId, MemberRole)
-VALUES (1, 2, N'Member'), (1, 3, N'Member'),
-       (2, 2, N'Owner'),  (2, 3, N'Admin'), (2, 4, N'Member');
+VALUES
+(1, 2, N'Member'), (1, 3, N'Member'),
+(2, 2, N'Member'), (2, 4, N'Member'),
+(3, 2, N'Owner'),  (3, 3, N'Admin'),  (3, 4, N'Member'),
+(4, 3, N'Owner'),  (4, 2, N'Member'), (4, 4, N'Member'), (4, 5, N'Member'), (4, 6, N'Member');
 GO
 
-INSERT INTO dbo.Messages (ConversationId, SenderId, Content, MessageType)
-VALUES (1, 2, N'Chào Thanh, bắt đầu ghép phần Chat và User nhé!', N'Text'),
-       (2, 2, N'Chào cả nhóm 6, phòng chat mẫu đã sẵn sàng!', N'Text');
+INSERT INTO dbo.Messages (ConversationId, SenderId, Content, MessageType, SentAt)
+VALUES
+(1, 2, N'Chào Thanh, phần Đăng nhập, Đăng ký và Bạn bè hoàn thiện rồi đúng không?', N'Text', DATEADD(MINUTE, -40, GETDATE())),
+(1, 3, N'Xong hết rồi Vinh ơi, đầy đủ 5 Validation Controls và UserControls luôn!', N'Text', DATEADD(MINUTE, -35, GETDATE())),
+(1, 2, N'Tuyệt vời, mình đã ghép với SignalR realtime rồi nhé.', N'Text', DATEADD(MINUTE, -5, GETDATE())),
+(2, 4, N'Vinh ơi, phần Admin Dashboard, Users, Groups và Reports mình push xong rồi!', N'Text', DATEADD(MINUTE, -20, GETDATE())),
+(2, 2, N'Ok Lợi, chạy mượt cả phân quyền lẫn GridView rồi nha.', N'Text', DATEADD(MINUTE, -15, GETDATE())),
+(3, 2, N'Chào cả nhóm 6! Đây là phòng chat SignalR chính thức của NovaChat.', N'Text', DATEADD(HOUR, -3, GETDATE())),
+(3, 3, N'Giao diện màu xanh ĐH Đồng Tháp chuẩn DThU Kit nhìn chuyên nghiệp quá!', N'Text', DATEADD(HOUR, -2, GETDATE())),
+(3, 4, N'CSDL EF6 + LINQ chạy ổn định, sẵn sàng demo trước cô Trần Kim Hương!', N'Text', DATEADD(MINUTE, -2, GETDATE())),
+(4, 5, N'Mọi người ơi tuần cuối báo cáo BTL môn LT Web ASPX đúng không ạ?', N'Text', DATEADD(HOUR, -2, GETDATE())),
+(4, 3, N'Đúng rồi Minh Anh ơi, mỗi nhóm trình bày 15 phút gồm demo nhóm và demo cá nhân.', N'Text', DATEADD(HOUR, -1, GETDATE()));
+GO
+
+INSERT INTO dbo.MessageReactions (MessageId, UserId, Emoji)
+VALUES (6, 3, N'👍'), (6, 4, N'❤️'), (8, 2, N'👍');
 GO

@@ -8,6 +8,8 @@ namespace NovaChat
 {
     public partial class SiteMaster : System.Web.UI.MasterPage
     {
+        protected Panel pnlNav;
+        protected HyperLink lnkAdmin;
         protected Panel pnlGuest;
         protected Panel pnlUser;
         protected ucUserBadge ucCurrentUser;
@@ -27,6 +29,8 @@ namespace NovaChat
         private void BindCurrentUserBadge()
         {
             bool loggedIn = SessionHelper.IsLoggedIn;
+            if (pnlNav != null) pnlNav.Visible = loggedIn;
+            if (lnkAdmin != null) lnkAdmin.Visible = loggedIn && SessionHelper.IsAdmin;
             pnlGuest.Visible = !loggedIn;
             pnlUser.Visible = loggedIn;
 

@@ -15,13 +15,6 @@ namespace NovaChat
 
         protected void Page_Init(object sender, EventArgs e)
         {
-            // TEMP TEST ONLY (xóa trước khi commit): tự đăng nhập admin khi Login.aspx chưa hoàn thiện
-            if (!SessionHelper.IsLoggedIn && Request.IsLocal)
-            {
-                var admin = NovaChat.DAL.AdminDAL.GetUserById(1);
-                if (admin != null) SessionHelper.SignIn(admin);
-            }
-
             // Bắt buộc đăng nhập với quyền Admin khi truy cập /Admin/*
             SessionHelper.RequireAdmin(Response);
         }
