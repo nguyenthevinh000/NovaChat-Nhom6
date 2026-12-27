@@ -29,6 +29,10 @@ CREATE TABLE dbo.ActivityLogs (
 );
 GO
 
+CREATE INDEX IX_UserReports_Status_CreatedAt ON dbo.UserReports(Status, CreatedAt DESC);
+CREATE INDEX IX_ActivityLogs_CreatedAt ON dbo.ActivityLogs(CreatedAt DESC);
+GO
+
 -- Dữ liệu mẫu
 INSERT INTO dbo.UserReports (ReporterId, ReportedUserId, Reason, Status)
 VALUES (3, 4, N'Báo cáo thử nghiệm cho trang Quản trị Admin.', N'Pending');

@@ -1,13 +1,109 @@
 <%@ Page Title="Quản lý Người dùng" Language="C#" MasterPageFile="~/Admin.Master" AutoEventWireup="true" CodeBehind="ManageUsers.aspx.cs" Inherits="NovaChat.Admin.ManageUsersPage" %>
+<%@ Register Src="~/Controls/ucAlert.ascx" TagPrefix="uc" TagName="Alert" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminContent" runat="server">
+    <div class="admin-header">
+        <div>
+            <h1>👤 Quản lý Người dùng</h1>
+            <div class="text-muted" style="font-size:13.5px;">Tìm kiếm, lọc vai trò/trạng thái, khóa/mở khóa tài khoản và phân quyền</div>
+        </div>
+    </div>
+
+    <uc:Alert ID="ucAlert" runat="server" />
+
     <div class="card">
-        <h1 style="color:var(--primary);">👤 Quản lý Người dùng (Admin/ManageUsers.aspx)</h1>
-        <div class="todo-box">
-            <strong>Phụ trách: Trần Hữu Lợi (0024417924)</strong>
-            <ul style="margin:8px 0 0 20px;">
-                <li>Bộ lọc tìm kiếm theo từ khóa + <code>DropDownList</code> vai trò (User/Admin) và trạng thái (Active/Locked).</li>
-                <li><code>asp:GridView</code> kèm <code>RowCommand</code>: Khóa/Mở khóa tài khoản, Đổi phân quyền, Ghi nhận <code>ActivityLogs</code>.</li>
-            </ul>
+        <div class="filter-bar">
+            <div class="filter-item">
+                <label class="form-label" for="<%= txtSearch.ClientID %>">Từ khóa tìm kiếm</label>
+                <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" placeholder="Username, họ tên, email..." />
+            </div>
+            <div class="filter-item" style="max-width:200px;">
+                <label class="form-label" for="<%= ddlRole.ClientID %>">Vai trò</label>
+                <asp:DropDownList ID="ddlRole" runat="server" CssClass="form-control">
+                    <asp:ListItem Text="-- Tất cả vai trò --" Value="" />
+                    <asp:ListItem Text="Người dùng (User)" Value="User" />
+                    <asp:ListItem Text="Quản trị viên (Admin)" Value="Admin" />
+                </asp:DropDownList>
+            </div>
+            <div class="filter-item" style="max-width:200px;">
+                <label class="form-label" for="<%= ddlStatus.ClientID %>">Trạng thái</label>
+                <asp:DropDownList ID="ddlStatus" runat="server" CssClass="form-control">
+                    <asp:ListItem Text="-- Tất cả trạng thái --" Value="" />
+                    <asp:ListItem Text="Đang hoạt động (Active)" Value="Active" />
+                    <asp:ListItem Text="Đã khóa (Locked)" Value="Locked" />
+                </asp:DropDownList>
+            </div>
+            <div class="filter-actions">
+                <asp:Button ID="btnFilter" runat="server" Text="🔍 Lọc" CssClass="btn" OnClick="btnFilter_Click" />
+                <asp:Button ID="btnReset" runat="server" Text="Đặt lại" CssClass="btn btn-secondary" OnClick="btnReset_Click" />
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <asp:GridView ID="gvUsers" runat="server"
+                AutoGenerateColumns="false"
+                DataKeyNames="UserId"
+                AllowPaging="true"
+                PageSize="10"
+                CssClass="grid-table table table-hover align-middle mb-0"
+                GridLines="None"
+                PagerStyle-CssClass="grid-pager"
+                EmptyDataText="Không tìm thấy người dùng nào phù hợp."
+                OnRowCommand="gvUsers_RowCommand"
+                OnPageIndexChanging="gvUsers_PageIndexChanging">
+                <Columns>
+                    <asp:BoundField DataField="UserId" HeaderText="ID" ItemStyle-Width="55px" />
+                    <asp:TemplateField HeaderText="Tài khoản">
+                        <ItemTemplate>
+                            <span class='<%# Convert.ToBoolean(Eval("IsOnline")) ? "status-dot online" : "status-dot offline" %>'
+                                  title='<%# Convert.ToBoolean(Eval("IsOnline")) ? "Đang trực tuyến" : "Ngoại tuyến" %>'></span>
+                            <strong><%# Server.HtmlEncode(Convert.ToString(Eval("Username"))) %></strong>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:BoundField DataField="FullName" HeaderText="Họ và tên" HtmlEncode="true" />
+                    <asp:BoundField DataField="Email" HeaderText="Email" HtmlEncode="true" />
+                    <asp:TemplateField HeaderText="Vai trò" ItemStyle-Width="105px">
+                        <ItemTemplate>
+                            <span class='<%# Convert.ToString(Eval("Role")) == "Admin" ? "badge badge-primary" : "badge badge-warning" %>'>
+                                <%# Server.HtmlEncode(Convert.ToString(Eval("Role"))) %>
+                            </span>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Trạng thái" ItemStyle-Width="110px">
+                        <ItemTemplate>
+                            <span class='<%# Convert.ToString(Eval("Status")) == "Active" ? "badge badge-success" : "badge badge-danger" %>'>
+                                <%# Convert.ToString(Eval("Status")) == "Active" ? "Active" : "Locked" %>
+                            </span>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:BoundField DataField="CreatedAt" HeaderText="Ngày tạo" DataFormatString="{0:dd/MM/yyyy}" ItemStyle-Width="105px" />
+                    <asp:TemplateField HeaderText="Thao tác" ItemStyle-Width="210px">
+                        <ItemTemplate>
+                            <div class="d-flex flex-wrap gap-1">
+                                <asp:LinkButton ID="btnToggleLock" runat="server"
+                                    CommandName="ToggleLock"
+                                    CommandArgument='<%# Eval("UserId") %>'
+                                    Visible='<%# !IsCurrentAdmin(Eval("UserId")) %>'
+                                    CssClass='<%# Convert.ToString(Eval("Status")) == "Active" ? "btn btn-danger btn-sm" : "btn btn-success btn-sm" %>'
+                                    OnClientClick='<%# Convert.ToString(Eval("Status")) == "Active" ? "return confirm(\"Bạn có chắc chắn muốn KHÓA tài khoản này?\");" : "return confirm(\"Bạn có chắc chắn muốn MỞ KHÓA tài khoản này?\");" %>'>
+                                    <%# Convert.ToString(Eval("Status")) == "Active" ? "🔒 Khóa" : "🔓 Mở khóa" %>
+                                </asp:LinkButton>
+                                <asp:LinkButton ID="btnToggleRole" runat="server"
+                                    CommandName="ToggleRole"
+                                    CommandArgument='<%# Eval("UserId") %>'
+                                    Visible='<%# !IsCurrentAdmin(Eval("UserId")) %>'
+                                    CssClass="btn btn-secondary btn-sm"
+                                    OnClientClick="return confirm('Xác nhận thay đổi vai trò (User/Admin) cho tài khoản này?');">
+                                    <%# Convert.ToString(Eval("Role")) == "Admin" ? "Hạ User" : "Lên Admin" %>
+                                </asp:LinkButton>
+                                <asp:Label ID="lblSelf" runat="server"
+                                    Visible='<%# IsCurrentAdmin(Eval("UserId")) %>'
+                                    CssClass="badge badge-primary"
+                                    Text="Tài khoản của bạn" />
+                            </div>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                </Columns>
+            </asp:GridView>
         </div>
     </div>
 </asp:Content>
