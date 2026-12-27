@@ -1,13 +1,67 @@
 <%@ Page Title="Quản lý Phòng nhóm" Language="C#" MasterPageFile="~/Admin.Master" AutoEventWireup="true" CodeBehind="ManageGroups.aspx.cs" Inherits="NovaChat.Admin.ManageGroupsPage" %>
+<%@ Register Src="~/Controls/ucAlert.ascx" TagPrefix="uc" TagName="Alert" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminContent" runat="server">
+    <div class="admin-header">
+        <div>
+            <h1>💬 Quản lý Phòng nhóm</h1>
+            <div class="text-muted" style="font-size:13.5px;">Xem danh sách phòng chat nhóm, số thành viên, số tin nhắn và giải tán nhóm vi phạm</div>
+        </div>
+    </div>
+
+    <uc:Alert ID="ucAlert" runat="server" />
+
     <div class="card">
-        <h1 style="color:var(--primary);">💬 Quản lý Phòng nhóm (Admin/ManageGroups.aspx)</h1>
-        <div class="todo-box">
-            <strong>Phụ trách: Trần Hữu Lợi (0024417924)</strong>
-            <ul style="margin:8px 0 0 20px;">
-                <li>Hiển thị danh sách phòng chat nhóm kèm số thành viên, số tin nhắn, người tạo qua <code>AdminDAL.GetAllGroups</code>.</li>
-                <li>Chức năng tìm kiếm và Giải tán nhóm (có hộp thoại xác nhận).</li>
-            </ul>
+        <div class="filter-bar">
+            <div class="filter-item">
+                <label class="form-label" for="<%= txtSearch.ClientID %>">Tìm kiếm phòng nhóm</label>
+                <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" placeholder="Nhập tên nhóm hoặc người tạo..." />
+            </div>
+            <div class="filter-actions">
+                <asp:Button ID="btnSearch" runat="server" Text="🔍 Tìm kiếm" CssClass="btn" OnClick="btnSearch_Click" />
+                <asp:Button ID="btnReset" runat="server" Text="Đặt lại" CssClass="btn btn-secondary" OnClick="btnReset_Click" />
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <asp:GridView ID="gvGroups" runat="server"
+                AutoGenerateColumns="false"
+                DataKeyNames="ConversationId"
+                AllowPaging="true"
+                PageSize="10"
+                CssClass="grid-table table table-hover align-middle mb-0"
+                GridLines="None"
+                PagerStyle-CssClass="grid-pager"
+                EmptyDataText="Hiện chưa có phòng chat nhóm nào."
+                OnRowCommand="gvGroups_RowCommand"
+                OnPageIndexChanging="gvGroups_PageIndexChanging">
+                <Columns>
+                    <asp:BoundField DataField="ConversationId" HeaderText="ID" ItemStyle-Width="60px" />
+                    <asp:BoundField DataField="Title" HeaderText="Tên phòng nhóm" HtmlEncode="true" />
+                    <asp:BoundField DataField="CreatorName" HeaderText="Người tạo" HtmlEncode="true" />
+                    <asp:TemplateField HeaderText="Thành viên" ItemStyle-Width="115px">
+                        <ItemTemplate>
+                            <span class="badge badge-primary"><%# Eval("MemberCount") %> thành viên</span>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Tin nhắn" ItemStyle-Width="115px">
+                        <ItemTemplate>
+                            <span class="badge badge-success"><%# Eval("MessageCount") %> tin nhắn</span>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:BoundField DataField="CreatedAt" HeaderText="Ngày tạo" DataFormatString="{0:dd/MM/yyyy HH:mm}" ItemStyle-Width="150px" />
+                    <asp:TemplateField HeaderText="Thao tác" ItemStyle-Width="150px">
+                        <ItemTemplate>
+                            <asp:LinkButton ID="btnDeleteGroup" runat="server"
+                                CommandName="DeleteGroup"
+                                CommandArgument='<%# Eval("ConversationId") %>'
+                                CssClass="btn btn-danger btn-sm"
+                                OnClientClick="return confirm('Bạn có chắc chắn muốn giải tán nhóm này? Toàn bộ thành viên và tin nhắn trong nhóm sẽ bị xóa vĩnh viễn!');">
+                                🗑️ Giải tán nhóm
+                            </asp:LinkButton>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                </Columns>
+            </asp:GridView>
         </div>
     </div>
 </asp:Content>
