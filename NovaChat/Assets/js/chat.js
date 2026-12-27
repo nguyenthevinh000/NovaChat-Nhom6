@@ -11,6 +11,7 @@
     let lastTypingSent = 0;
     let replyToId = 0;
     let pendingFile = null;
+    let myGroupRole = "";
     let soundEnabled = localStorage.getItem("novachat-sound") !== "off";
 
     const EMOJI_LIST = [
@@ -239,10 +240,17 @@
         const box = $("memberListBox");
         if (!box || !data.ok) return;
 
-        const isOwner = (data.myRole === "Owner");
-        const canKick = (data.myRole === "Owner" || data.myRole === "Admin");
+        myGroupRole = data.myRole || "";
+        const isOwner = (myGroupRole === "Owner");
+        const canKick = (myGroupRole === "Owner" || myGroupRole === "Admin");
         const conv = conversationsCache.find(c => c.ConversationId === cid);
         const isGroup = conv && conv.IsGroup;
+
+        // Cập nhật lại nút Thu hồi trên danh sách tin nhắn nếu vai trò Trưởng/Phó nhóm thay đổi
+        if (messagesCache.length > 0) {
+            const msgBox = $("chatMessages");
+            if (msgBox) msgBox.innerHTML = messagesCache.map(renderMessageHtml).join("");
+        }
 
         const disbandBtn = $("btnDisbandGroup");
         if (disbandBtn) disbandBtn.style.display = (isGroup && isOwner) ? "block" : "none";
@@ -384,7 +392,7 @@
 
         let body = "";
         if (m.IsRecalled) {
-            body = `<div class="msg-recalled">Tin nhắn đã được thu hồi</div>`;
+            body = `<div class="msg-recalled">${escapeHtml(m.Content || "Tin nhắn đã được thu hồi")}</div>`;
         } else {
             if (m.Content) body += `<div style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(m.Content)}</div>`;
             if (m.MessageType === "Image" && m.AttachmentUrl) {
@@ -406,8 +414,10 @@
                 `<button type="button" class="react-chip ${r.ReactedByMe ? "me" : ""}" onclick="NovaChatApp.react(${m.MessageId}, '${r.Emoji}')">${r.Emoji} ${r.Count}</button>`
             ).join("") + `</div>` : "";
 
-        const recallBtn = (m.IsMine && !m.IsRecalled)
-            ? `<button type="button" class="msg-tool-btn" onclick="NovaChatApp.recall(${m.MessageId})">Thu hồi</button>` : "";
+        const activeConv = conversationsCache.find(c => c.ConversationId === activeConvId);
+        const isModInGroup = activeConv && activeConv.IsGroup && (myGroupRole === "Owner" || myGroupRole === "Admin");
+        const recallBtn = (!m.IsRecalled && (m.IsMine || isModInGroup))
+            ? `<button type="button" class="msg-tool-btn" onclick="NovaChatApp.recall(${m.MessageId})">${m.IsMine ? "Thu hồi" : "🗑️ Xóa/Thu hồi"}</button>` : "";
         const reportBtn = (!m.IsMine && !m.IsRecalled)
             ? `<button type="button" class="msg-tool-btn text-danger" onclick="NovaChatApp.openReportModal(${m.SenderId}, '${escapeHtml(m.SenderName).replace(/'/g, "\\'")}', ${m.MessageId}, '${escapeHtml((m.Content || "[" + m.MessageType + "]").slice(0, 80)).replace(/'/g, "\\'")}')">⚑ Báo cáo</button>` : "";
 

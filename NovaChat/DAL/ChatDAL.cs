@@ -602,16 +602,38 @@ namespace NovaChat.DAL
             }
         }
 
-        public static int RecallMessage(int messageId, int senderId)
+        public static int RecallMessage(int messageId, int actorId)
         {
             using (var db = new NovaChatDbContext())
             {
-                var msg = db.Messages.FirstOrDefault(m => m.MessageId == messageId && m.SenderId == senderId);
+                var msg = db.Messages.FirstOrDefault(m => m.MessageId == messageId && !m.IsRecalled);
                 if (msg == null) return 0;
+
+                bool isSender = (msg.SenderId == actorId);
+                bool isGroupModerator = false;
+                string modTitle = "";
+
+                if (!isSender)
+                {
+                    var conv = db.Conversations.FirstOrDefault(c => c.ConversationId == msg.ConversationId && c.IsGroup);
+                    if (conv != null)
+                    {
+                        var mem = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == msg.ConversationId && cm.UserId == actorId);
+                        if (mem != null && (mem.MemberRole == "Owner" || mem.MemberRole == "Admin"))
+                        {
+                            isGroupModerator = true;
+                            modTitle = mem.MemberRole == "Owner" ? "Trưởng nhóm" : "Phó nhóm";
+                        }
+                    }
+                }
+
+                if (!isSender && !isGroupModerator) return 0;
 
                 msg.IsRecalled = true;
                 msg.IsPinned = false;
-                msg.Content = "Tin nhắn đã được thu hồi";
+                msg.Content = isSender
+                    ? "Tin nhắn đã được thu hồi"
+                    : "Tin nhắn đã bị " + modTitle + " thu hồi";
                 msg.AttachmentUrl = null;
                 msg.AttachmentName = null;
                 db.SaveChanges();
