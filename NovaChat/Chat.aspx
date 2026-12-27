@@ -3,7 +3,7 @@
 
 <asp:Content ID="Head1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
-        .chat-shell { display: grid; grid-template-columns: 310px 1fr 270px; height: calc(100vh - 60px); background: var(--background); }
+        .chat-shell { display: grid; grid-template-columns: 310px 1fr 270px; height: 100vh; background: var(--background); }
         .chat-pane-left, .chat-pane-right { background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
         .chat-pane-right { border-right: none; border-left: 1px solid var(--border); padding: 16px; overflow-y: auto; }
         .chat-pane-center { display: flex; flex-direction: column; overflow: hidden; }

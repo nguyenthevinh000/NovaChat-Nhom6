@@ -13,37 +13,65 @@
 <body>
     <form id="form1" runat="server">
         <asp:ScriptManager ID="ScriptManager1" runat="server" />
-        <header class="topbar">
+
+        <!-- Topbar gọn cho khách chưa đăng nhập (Default, Login, Register) -->
+        <asp:Panel ID="pnlGuestTopbar" runat="server" CssClass="topbar">
             <a class="brand" href="<%: ResolveUrl("~/Default.aspx") %>">
                 <img src="<%: ResolveUrl("~/Assets/images/logo.svg") %>" alt="NovaChat" />
                 <span>NovaChat</span>
             </a>
-
-            <asp:Panel ID="pnlNav" runat="server" CssClass="nav-links" Visible="false">
-                <a class="nav-link" href="<%: ResolveUrl("~/Chat.aspx") %>">💬 Trò chuyện</a>
-                <a class="nav-link" href="<%: ResolveUrl("~/Friends.aspx") %>">👥 Bạn bè</a>
-                <a class="nav-link" href="<%: ResolveUrl("~/Profile.aspx") %>">👤 Hồ sơ</a>
-                <asp:HyperLink ID="lnkAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx" CssClass="nav-link" Visible="false">🛡️ Quản trị</asp:HyperLink>
-            </asp:Panel>
-
             <div style="display:flex;align-items:center;gap:8px;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTheme()" title="Đổi giao diện Sáng/Tối">🌓</button>
-                <asp:Panel ID="pnlGuest" runat="server">
-                    <a class="btn btn-secondary btn-sm" href="<%: ResolveUrl("~/Login.aspx") %>">Đăng nhập</a>
-                    <a class="btn btn-sm" href="<%: ResolveUrl("~/Register.aspx") %>">Đăng ký</a>
-                </asp:Panel>
-                <asp:Panel ID="pnlUser" runat="server" Visible="false" style="display:flex;align-items:center;gap:8px;">
-                    <a href="<%: ResolveUrl("~/Profile.aspx") %>" style="text-decoration:none;">
-                        <nc:UserBadge ID="ucCurrentUser" runat="server" />
-                    </a>
-                    <asp:Button ID="btnLogout" runat="server" Text="Đăng xuất" CssClass="btn btn-secondary btn-sm" CausesValidation="false" OnClick="btnLogout_Click" />
-                </asp:Panel>
+                <a class="btn btn-secondary btn-sm" href="<%: ResolveUrl("~/Login.aspx") %>">Đăng nhập</a>
+                <a class="btn btn-primary btn-sm" href="<%: ResolveUrl("~/Register.aspx") %>">Đăng ký</a>
             </div>
-        </header>
+        </asp:Panel>
 
-        <main>
-            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
-        </main>
+        <!-- Bố cục App chính: Thanh tab dọc bên trái giống Zalo / Messenger / Telegram -->
+        <div id="appShell" runat="server" class="app-shell-guest">
+            <asp:Panel ID="pnlSideRail" runat="server" Visible="false" CssClass="side-rail">
+                <div class="rail-top">
+                    <a class="rail-avatar-link" href="<%: ResolveUrl("~/Profile.aspx") %>" title="Hồ sơ cá nhân">
+                        <asp:Image ID="imgRailAvatar" runat="server" CssClass="rail-avatar" AlternateText="Avatar" />
+                        <span class="rail-online-dot"></span>
+                    </a>
+                </div>
+
+                <nav class="rail-nav">
+                    <asp:HyperLink ID="lnkChat" runat="server" NavigateUrl="~/Chat.aspx" CssClass="rail-btn" ToolTip="Trò chuyện">
+                        <span class="rail-icon">💬</span>
+                        <span class="rail-label">Chat</span>
+                    </asp:HyperLink>
+                    <asp:HyperLink ID="lnkFriends" runat="server" NavigateUrl="~/Friends.aspx" CssClass="rail-btn" ToolTip="Bạn bè &amp; Danh bạ">
+                        <span class="rail-icon">👥</span>
+                        <span class="rail-label">Bạn bè</span>
+                    </asp:HyperLink>
+                    <asp:HyperLink ID="lnkProfile" runat="server" NavigateUrl="~/Profile.aspx" CssClass="rail-btn" ToolTip="Hồ sơ cá nhân">
+                        <span class="rail-icon">👤</span>
+                        <span class="rail-label">Hồ sơ</span>
+                    </asp:HyperLink>
+                    <asp:HyperLink ID="lnkAdmin" runat="server" NavigateUrl="~/Admin/Dashboard.aspx" CssClass="rail-btn" Visible="false" ToolTip="Quản trị hệ thống">
+                        <span class="rail-icon">🛡️</span>
+                        <span class="rail-label">Admin</span>
+                    </asp:HyperLink>
+                </nav>
+
+                <div class="rail-bottom">
+                    <button type="button" class="rail-btn" onclick="toggleTheme()" title="Đổi giao diện Sáng/Tối">
+                        <span class="rail-icon">🌓</span>
+                        <span class="rail-label">Giao diện</span>
+                    </button>
+                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="rail-btn rail-btn-danger" CausesValidation="false" OnClick="btnLogout_Click" ToolTip="Đăng xuất">
+                        <span class="rail-icon">🚪</span>
+                        <span class="rail-label">Thoát</span>
+                    </asp:LinkButton>
+                </div>
+            </asp:Panel>
+
+            <main class="app-main">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+            </main>
+        </div>
     </form>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

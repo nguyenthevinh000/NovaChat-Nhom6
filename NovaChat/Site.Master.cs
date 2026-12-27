@@ -1,6 +1,6 @@
 using System;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
-using NovaChat.Controls;
 using NovaChat.DAL;
 using NovaChat.Helpers;
 
@@ -8,40 +8,57 @@ namespace NovaChat
 {
     public partial class SiteMaster : System.Web.UI.MasterPage
     {
-        protected Panel pnlNav;
+        protected Panel pnlGuestTopbar;
+        protected HtmlGenericControl appShell;
+        protected Panel pnlSideRail;
+        protected Image imgRailAvatar;
+        protected HyperLink lnkChat;
+        protected HyperLink lnkFriends;
+        protected HyperLink lnkProfile;
         protected HyperLink lnkAdmin;
-        protected Panel pnlGuest;
-        protected Panel pnlUser;
-        protected ucUserBadge ucCurrentUser;
-        protected Button btnLogout;
+        protected LinkButton btnLogout;
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            BindCurrentUserBadge();
+            BindShell();
         }
 
         protected void Page_PreRender(object sender, EventArgs e)
         {
-            // Cập nhật lại badge nếu trang con (ví dụ Profile.aspx) vừa cập nhật tên hoặc avatar
-            BindCurrentUserBadge();
+            BindShell();
         }
 
-        private void BindCurrentUserBadge()
+        private void BindShell()
         {
             bool loggedIn = SessionHelper.IsLoggedIn;
-            if (pnlNav != null) pnlNav.Visible = loggedIn;
-            if (lnkAdmin != null) lnkAdmin.Visible = loggedIn && SessionHelper.IsAdmin;
-            pnlGuest.Visible = !loggedIn;
-            pnlUser.Visible = loggedIn;
+            pnlGuestTopbar.Visible = !loggedIn;
+            pnlSideRail.Visible = loggedIn;
+            appShell.Attributes["class"] = loggedIn ? "app-shell" : "app-shell-guest";
 
-            if (loggedIn && ucCurrentUser != null)
-            {
-                ucCurrentUser.FullName = SessionHelper.CurrentFullName;
-                ucCurrentUser.AvatarUrl = SessionHelper.CurrentAvatar;
-                ucCurrentUser.Role = SessionHelper.CurrentRole;
-                ucCurrentUser.IsOnline = true;
-                ucCurrentUser.ShowRole = true;
-            }
+            if (!loggedIn) return;
+
+            string avatar = string.IsNullOrWhiteSpace(SessionHelper.CurrentAvatar)
+                ? "Assets/images/avatar-default.svg"
+                : SessionHelper.CurrentAvatar;
+
+            imgRailAvatar.ImageUrl = avatar.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                ? avatar
+                : ResolveUrl("~/" + avatar.TrimStart('~', '/'));
+            imgRailAvatar.ToolTip = SessionHelper.CurrentFullName + " (" + SessionHelper.CurrentRole + ")";
+
+            lnkAdmin.Visible = SessionHelper.IsAdmin;
+
+            string path = (Request.AppRelativeCurrentExecutionFilePath ?? string.Empty).ToLowerInvariant();
+            SetActive(lnkChat, path.EndsWith("/chat.aspx"));
+            SetActive(lnkFriends, path.EndsWith("/friends.aspx"));
+            SetActive(lnkProfile, path.EndsWith("/profile.aspx"));
+            SetActive(lnkAdmin, path.StartsWith("~/admin/"));
+        }
+
+        private static void SetActive(HyperLink link, bool isActive)
+        {
+            if (link == null) return;
+            link.CssClass = isActive ? "rail-btn active" : "rail-btn";
         }
 
         protected void btnLogout_Click(object sender, EventArgs e)
@@ -54,7 +71,7 @@ namespace NovaChat
                 }
                 catch
                 {
-                    // Không chặn đăng xuất nếu DB tạm thời lỗi
+                    // Không chặn đăng xuất nếu DB tạm lỗi
                 }
             }
             SessionHelper.SignOut();
