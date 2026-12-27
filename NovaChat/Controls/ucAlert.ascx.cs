@@ -7,13 +7,47 @@ namespace NovaChat.Controls
     public partial class ucAlert : System.Web.UI.UserControl
     {
         protected Panel pnlAlert;
+        protected Literal litIcon;
         protected Literal litMessage;
 
         public void Show(string message, string type = "info")
         {
-            pnlAlert.Visible = !string.IsNullOrEmpty(message);
-            pnlAlert.CssClass = "alert alert-" + type;
+            if (string.IsNullOrEmpty(message))
+            {
+                pnlAlert.Visible = false;
+                return;
+            }
+
+            string normalized = (type ?? "info").Trim().ToLowerInvariant();
+            string icon;
+            switch (normalized)
+            {
+                case "success":
+                    icon = "✅";
+                    break;
+                case "danger":
+                case "error":
+                    normalized = "danger";
+                    icon = "⚠️";
+                    break;
+                case "warning":
+                    icon = "⚡";
+                    break;
+                default:
+                    normalized = "info";
+                    icon = "ℹ️";
+                    break;
+            }
+
+            pnlAlert.Visible = true;
+            pnlAlert.CssClass = "alert alert-" + normalized + " alert-dismissible fade show";
+            litIcon.Text = icon;
             litMessage.Text = HttpUtility.HtmlEncode(message);
+        }
+
+        public void Hide()
+        {
+            pnlAlert.Visible = false;
         }
     }
 }
