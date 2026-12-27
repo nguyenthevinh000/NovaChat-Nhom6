@@ -266,6 +266,7 @@
         if (file) fd.append("file", file);
 
         input.value = "";
+        input.style.height = "auto";
         if (fileEl) fileEl.value = "";
         if ($("fileSelectedName")) $("fileSelectedName").textContent = "";
 
@@ -326,6 +327,10 @@
 
         const txtMsg = $("txtMessage");
         if (txtMsg) {
+            txtMsg.addEventListener("input", function () {
+                this.style.height = "auto";
+                this.style.height = Math.min(this.scrollHeight, 120) + "px";
+            });
             txtMsg.addEventListener("keydown", function (e) {
                 if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();

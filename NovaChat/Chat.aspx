@@ -98,7 +98,7 @@
                         <input type="file" id="fileAttachment" style="display:none;" />
                     </label>
                     <span id="fileSelectedName" class="small text-primary text-truncate" style="max-width:130px;"></span>
-                    <input type="text" id="txtMessage" class="form-control" placeholder="Nhập tin nhắn... (Enter để gửi)" autocomplete="off" />
+                    <textarea id="txtMessage" rows="1" class="form-control" style="resize:none;max-height:120px;overflow-y:auto;" placeholder="Nhập tin nhắn... (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
                     <button type="button" class="btn btn-primary" onclick="NovaChatApp.sendMessage()">Gửi ➤</button>
                 </div>
             </section>
