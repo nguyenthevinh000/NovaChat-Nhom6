@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Web.UI.WebControls;
 using NovaChat.Controls;
@@ -17,7 +19,10 @@ namespace NovaChat
         private const string SessionResetOtp = "Reset_Otp";
         private const string SessionResetExpiry = "Reset_OtpExpiry";
         private const string SessionResetAttempts = "Reset_OtpAttempts";
+        private const string SessionResetSendTimes = "Reset_OtpSendTimes";
         private const int MaxOtpAttempts = 5;
+        private const int MaxOtpSendsPerWindow = 3;
+        private const int OtpRateLimitWindowMinutes = 15;
 
         protected ucAlert ucAlert;
         protected Panel pnlStep1;
@@ -72,8 +77,16 @@ namespace NovaChat
                     return;
                 }
 
+                int waitMinutes;
+                if (!CanSendOtpNow(out waitMinutes))
+                {
+                    ucAlert.Show("Bạn đã gửi yêu cầu OTP quá nhiều lần (tối đa " + MaxOtpSendsPerWindow + " lần trong " + OtpRateLimitWindowMinutes + " phút). Vui lòng thử lại sau khoảng " + waitMinutes + " phút.", "warning");
+                    return;
+                }
+
                 string otp = GenerateOtpCode();
                 EmailHelper.SendOtpEmail(user.Email, user.FullName, otp);
+                RecordOtpSend();
 
                 Session[SessionResetUserId] = user.UserId;
                 Session[SessionResetUsername] = user.Username;
@@ -104,6 +117,13 @@ namespace NovaChat
                 return;
             }
 
+            int waitMinutes;
+            if (!CanSendOtpNow(out waitMinutes))
+            {
+                ucAlert.Show("Bạn đã yêu cầu gửi lại OTP quá nhiều lần (tối đa " + MaxOtpSendsPerWindow + " lần trong " + OtpRateLimitWindowMinutes + " phút). Vui lòng thử lại sau khoảng " + waitMinutes + " phút.", "warning");
+                return;
+            }
+
             try
             {
                 string email = Convert.ToString(Session[SessionResetEmail]);
@@ -111,6 +131,7 @@ namespace NovaChat
                 string newOtp = GenerateOtpCode();
 
                 EmailHelper.SendOtpEmail(email, fullName, newOtp);
+                RecordOtpSend();
 
                 Session[SessionResetOtp] = newOtp;
                 Session[SessionResetExpiry] = DateTime.Now.AddMinutes(5);
@@ -210,6 +231,36 @@ namespace NovaChat
             Session.Remove(SessionResetOtp);
             Session.Remove(SessionResetExpiry);
             Session.Remove(SessionResetAttempts);
+        }
+
+        private bool CanSendOtpNow(out int waitMinutes)
+        {
+            waitMinutes = 0;
+            var now = DateTime.Now;
+            var cutoff = now.AddMinutes(-OtpRateLimitWindowMinutes);
+            var history = Session[SessionResetSendTimes] as List<DateTime>;
+            if (history == null) return true;
+
+            history = history.Where(t => t > cutoff).OrderBy(t => t).ToList();
+            Session[SessionResetSendTimes] = history;
+
+            if (history.Count >= MaxOtpSendsPerWindow)
+            {
+                var remaining = history[0].AddMinutes(OtpRateLimitWindowMinutes) - now;
+                waitMinutes = Math.Max(1, (int)Math.Ceiling(remaining.TotalMinutes));
+                return false;
+            }
+            return true;
+        }
+
+        private void RecordOtpSend()
+        {
+            var now = DateTime.Now;
+            var cutoff = now.AddMinutes(-OtpRateLimitWindowMinutes);
+            var history = (Session[SessionResetSendTimes] as List<DateTime>) ?? new List<DateTime>();
+            history = history.Where(t => t > cutoff).ToList();
+            history.Add(now);
+            Session[SessionResetSendTimes] = history;
         }
 
         private static string GenerateOtpCode()

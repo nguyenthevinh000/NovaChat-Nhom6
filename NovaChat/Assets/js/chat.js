@@ -13,6 +13,10 @@
     let pendingFiles = [];
     let myGroupRole = "";
     let soundEnabled = localStorage.getItem("novachat-sound") !== "off";
+    let hasMoreMessages = false;
+    let loadingOlder = false;
+    let fetchDebounceTimer = null;
+    const MESSAGE_PAGE_SIZE = 50;
 
     const EMOJI_LIST = [
         "😀","😂","🤣","😊","😍","🥰","😎","🤩",
@@ -30,7 +34,8 @@
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
     }
 
     // Âm thanh thông báo tin mới (Web Audio API - không cần file mp3, chạy offline 100%)
@@ -81,6 +86,14 @@
         }).catch(() => { });
     }
 
+    function scheduleFetchMessages(deltaOnly) {
+        clearTimeout(fetchDebounceTimer);
+        fetchDebounceTimer = setTimeout(function () {
+            if (deltaOnly) fetchNewMessages();
+            else fetchMessages();
+        }, 120);
+    }
+
     function initSignalR() {
         const badge = $("signalrBadge");
         if (!window.jQuery || !jQuery.connection || !jQuery.connection.chatHub) {
@@ -98,7 +111,7 @@
                 msg.IsMine = !isFromOther;
                 appendOrReplaceMessage(msg);
                 scrollBottom();
-                if (isFromOther) fetchMessages(); // cập nhật trạng thái Đã xem
+                if (isFromOther) scheduleFetchMessages(true); // cập nhật trạng thái Đã xem qua delta afterId
                 if (msg.MessageType === "Image" || msg.MessageType === "File") loadSharedMedia(activeConvId);
             }
             loadConversations();
@@ -106,26 +119,26 @@
         };
 
         chatHub.client.messageRecalled = function (cid) {
-            if (cid === activeConvId) { fetchMessages(); loadSharedMedia(cid); }
+            if (cid === activeConvId) { scheduleFetchMessages(false); loadSharedMedia(cid); }
             loadConversations();
         };
 
         chatHub.client.pinUpdated = function (cid) {
-            if (cid === activeConvId) fetchMessages();
+            if (cid === activeConvId) scheduleFetchMessages(false);
         };
 
         chatHub.client.conversationRead = function (cid) {
-            if (cid === activeConvId) fetchMessages();
+            if (cid === activeConvId) scheduleFetchMessages(false);
         };
 
         chatHub.client.reactionUpdated = function (cid) {
-            if (cid === activeConvId) fetchMessages();
+            if (cid === activeConvId) scheduleFetchMessages(false);
         };
 
         chatHub.client.groupUpdated = function (cid) {
             loadConversations();
             if (cid === activeConvId) {
-                fetchMessages();
+                scheduleFetchMessages(false);
                 loadMembers(cid);
             }
         };
@@ -248,8 +261,7 @@
 
         // Cập nhật lại nút Thu hồi trên danh sách tin nhắn nếu vai trò Trưởng/Phó nhóm thay đổi
         if (messagesCache.length > 0) {
-            const msgBox = $("chatMessages");
-            if (msgBox) msgBox.innerHTML = messagesCache.map(renderMessageHtml).join("");
+            renderMessageStream(false);
         }
 
         const disbandBtn = $("btnDisbandGroup");
@@ -263,7 +275,7 @@
         }
 
         box.innerHTML = (data.members || []).map(m => {
-            const safeName = escapeHtml(m.FullName).replace(/'/g, "\\'");
+            const safeNameAttr = escapeHtml(m.FullName);
             const canKickThis = isGroup && m.UserId !== currentUserId && m.Role !== "Owner" && (isOwner || (canKick && m.Role !== "Admin"));
             return `
             <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
@@ -273,18 +285,18 @@
                         <span class="status-dot ${m.IsOnline ? "online" : ""}"></span>
                     </div>
                     <div class="overflow-hidden">
-                        <div class="fw-semibold small text-truncate">${escapeHtml(m.FullName)}</div>
+                        <div class="fw-semibold small text-truncate">${safeNameAttr}</div>
                         <div style="font-size:11px;">@${escapeHtml(m.Username)} ${roleBadge(m.Role)}</div>
                     </div>
                 </div>
                 <div class="d-flex gap-1">
                     ${(isGroup && isOwner && m.UserId !== currentUserId)
-                        ? `<button type="button" class="msg-tool-btn" title="${m.Role === "Admin" ? "Gỡ Phó nhóm" : "Bổ nhiệm Phó nhóm"}" onclick="NovaChatApp.toggleDeputy(${m.UserId}, '${safeName}', ${m.Role === "Admin"})">⭐</button>
-                           <button type="button" class="msg-tool-btn" title="Chuyển quyền Trưởng nhóm" onclick="NovaChatApp.transferOwner(${m.UserId}, '${safeName}')">🔑</button>` : ""}
+                        ? `<button type="button" class="msg-tool-btn" title="${m.Role === "Admin" ? "Gỡ Phó nhóm" : "Bổ nhiệm Phó nhóm"}" data-action="toggle-deputy" data-uid="${m.UserId}" data-name="${safeNameAttr}" data-is-admin="${m.Role === "Admin" ? "1" : "0"}">⭐</button>
+                           <button type="button" class="msg-tool-btn" title="Chuyển quyền Trưởng nhóm" data-action="transfer-owner" data-uid="${m.UserId}" data-name="${safeNameAttr}">🔑</button>` : ""}
                     ${canKickThis
-                        ? `<button type="button" class="msg-tool-btn text-danger" title="Mời rời nhóm" onclick="NovaChatApp.removeMember(${m.UserId}, '${safeName}')">✕</button>` : ""}
+                        ? `<button type="button" class="msg-tool-btn text-danger" title="Mời rời nhóm" data-action="remove-member" data-uid="${m.UserId}" data-name="${safeNameAttr}">✕</button>` : ""}
                     ${m.UserId !== currentUserId
-                        ? `<button type="button" class="msg-tool-btn" title="Báo cáo vi phạm" onclick="NovaChatApp.reportUser(${m.UserId}, '${safeName}')">⚑</button>` : ""}
+                        ? `<button type="button" class="msg-tool-btn" title="Báo cáo vi phạm" data-action="report-user" data-uid="${m.UserId}" data-name="${safeNameAttr}">⚑</button>` : ""}
                 </div>
             </div>`;
         }).join("");
@@ -322,9 +334,23 @@
         }
     }
 
+    function renderMessageStream(shouldScrollBottom) {
+        const box = $("chatMessages");
+        if (!box) return;
+        if (messagesCache.length === 0) {
+            box.innerHTML = '<div class="text-center text-muted mt-5 small">Chưa có tin nhắn nào. Hãy gửi lời chào đầu tiên!</div>';
+            return;
+        }
+        const loadMoreHtml = hasMoreMessages
+            ? `<div class="text-center my-2"><button type="button" class="btn btn-secondary btn-sm" data-action="load-older">Xem tin nhắn cũ hơn</button></div>`
+            : "";
+        box.innerHTML = loadMoreHtml + messagesCache.map(renderMessageHtml).join("");
+        if (shouldScrollBottom) scrollBottom();
+    }
+
     async function fetchMessages() {
         if (!activeConvId) return;
-        const data = await apiGet({ action: "messages", cid: activeConvId, afterId: 0, q: currentSearch });
+        const data = await apiGet({ action: "messages", cid: activeConvId, afterId: 0, limit: MESSAGE_PAGE_SIZE, q: currentSearch });
         if (!data.ok) return;
 
         const blocked = !!data.isBlocked;
@@ -332,16 +358,57 @@
         if ($("chatComposer")) $("chatComposer").style.display = blocked ? "none" : "flex";
 
         messagesCache = data.messages || [];
+        hasMoreMessages = !!data.hasMore;
         renderPinnedBanner();
+        renderMessageStream(true);
+    }
 
-        const box = $("chatMessages");
-        if (messagesCache.length === 0) {
-            box.innerHTML = '<div class="text-center text-muted mt-5 small">Chưa có tin nhắn nào. Hãy gửi lời chào đầu tiên!</div>';
+    async function fetchNewMessages() {
+        if (!activeConvId || currentSearch) return;
+        const lastId = messagesCache.length > 0 ? messagesCache[messagesCache.length - 1].MessageId : 0;
+        if (lastId <= 0) {
+            await fetchMessages();
             return;
         }
+        const data = await apiGet({ action: "messages", cid: activeConvId, afterId: lastId, limit: MESSAGE_PAGE_SIZE });
+        if (!data.ok) return;
+        const incoming = data.messages || [];
+        if (incoming.length > 0) {
+            incoming.forEach(appendOrReplaceMessage);
+            renderPinnedBanner();
+            scrollBottom();
+        }
+    }
 
-        box.innerHTML = messagesCache.map(renderMessageHtml).join("");
-        scrollBottom();
+    async function loadOlderMessages() {
+        if (!activeConvId || loadingOlder || !hasMoreMessages || messagesCache.length === 0) return;
+        loadingOlder = true;
+        const box = $("chatMessages");
+        const prevHeight = box ? box.scrollHeight : 0;
+        const oldestId = messagesCache[0].MessageId;
+        try {
+            const data = await apiGet({
+                action: "messages",
+                cid: activeConvId,
+                afterId: 0,
+                beforeId: oldestId,
+                limit: MESSAGE_PAGE_SIZE,
+                q: currentSearch
+            });
+            if (!data.ok) return;
+            const older = data.messages || [];
+            hasMoreMessages = !!data.hasMore;
+            if (older.length > 0) {
+                const existingIds = new Set(messagesCache.map(m => m.MessageId));
+                const freshOlder = older.filter(m => !existingIds.has(m.MessageId));
+                messagesCache = freshOlder.concat(messagesCache);
+            }
+            renderPinnedBanner();
+            renderMessageStream(false);
+            if (box) box.scrollTop = box.scrollHeight - prevHeight;
+        } finally {
+            loadingOlder = false;
+        }
     }
 
     function renderPinnedBanner() {
@@ -387,7 +454,7 @@
         const mine = m.IsMine ? "mine" : "";
         let quoteHtml = "";
         if (m.ReplyToMessageId && !m.IsRecalled) {
-            quoteHtml = `<div class="msg-quote" onclick="NovaChatApp.scrollToMessage(${m.ReplyToMessageId})"><strong>↩ ${escapeHtml(m.ReplySenderName)}</strong><div class="text-truncate">${escapeHtml(m.ReplyContent)}</div></div>`;
+            quoteHtml = `<div class="msg-quote" data-action="scroll-msg" data-mid="${m.ReplyToMessageId}"><strong>↩ ${escapeHtml(m.ReplySenderName)}</strong><div class="text-truncate">${escapeHtml(m.ReplyContent)}</div></div>`;
         }
 
         let body = "";
@@ -411,25 +478,25 @@
 
         const reactions = (m.Reactions && m.Reactions.length > 0)
             ? `<div class="react-bar">` + m.Reactions.map(r =>
-                `<button type="button" class="react-chip ${r.ReactedByMe ? "me" : ""}" onclick="NovaChatApp.react(${m.MessageId}, '${r.Emoji}')">${r.Emoji} ${r.Count}</button>`
+                `<button type="button" class="react-chip ${r.ReactedByMe ? "me" : ""}" data-action="react" data-mid="${m.MessageId}" data-emoji="${escapeHtml(r.Emoji)}">${escapeHtml(r.Emoji)} ${r.Count}</button>`
             ).join("") + `</div>` : "";
 
         const activeConv = conversationsCache.find(c => c.ConversationId === activeConvId);
         const isModInGroup = activeConv && activeConv.IsGroup && (myGroupRole === "Owner" || myGroupRole === "Admin");
-        const recallBtn = (!m.IsRecalled && (m.IsMine || isModInGroup))
-            ? `<button type="button" class="msg-tool-btn" onclick="NovaChatApp.recall(${m.MessageId})">${m.IsMine ? "Thu hồi" : "🗑️ Xóa/Thu hồi"}</button>` : "";
-        const reportBtn = (!m.IsMine && !m.IsRecalled)
-            ? `<button type="button" class="msg-tool-btn text-danger" onclick="NovaChatApp.openReportModal(${m.SenderId}, '${escapeHtml(m.SenderName).replace(/'/g, "\\'")}', ${m.MessageId}, '${escapeHtml((m.Content || "[" + m.MessageType + "]").slice(0, 80)).replace(/'/g, "\\'")}')">⚑ Báo cáo</button>` : "";
+        const safeSnippetAttr = escapeHtml((m.Content || "[" + m.MessageType + "]").slice(0, 80));
+        const safeSenderAttr = escapeHtml(m.SenderName);
 
-        const safeSnippet = escapeHtml((m.Content || "[" + m.MessageType + "]").slice(0, 80)).replace(/'/g, "\\'");
-        const safeSender = escapeHtml(m.SenderName).replace(/'/g, "\\'");
+        const recallBtn = (!m.IsRecalled && (m.IsMine || isModInGroup))
+            ? `<button type="button" class="msg-tool-btn" data-action="recall" data-mid="${m.MessageId}">${m.IsMine ? "Thu hồi" : "🗑️ Xóa/Thu hồi"}</button>` : "";
+        const reportBtn = (!m.IsMine && !m.IsRecalled)
+            ? `<button type="button" class="msg-tool-btn text-danger" data-action="report" data-uid="${m.SenderId}" data-sender="${safeSenderAttr}" data-mid="${m.MessageId}" data-snippet="${safeSnippetAttr}">⚑ Báo cáo</button>` : "";
 
         return `
             <div id="msg-${m.MessageId}" class="msg-row ${mine}">
                 ${!m.IsMine ? `<img class="avatar-circle avatar-sm" src="${escapeHtml(m.SenderAvatar)}" alt="" />` : ""}
                 <div>
                     <div class="msg-bubble">
-                        <div class="msg-sender">${escapeHtml(m.SenderName)}</div>
+                        <div class="msg-sender">${safeSenderAttr}</div>
                         ${quoteHtml}
                         ${body}
                         <div class="msg-time"><span>${pinTag} ${escapeHtml(m.SentAtFormatted)}</span>${seenHtml}</div>
@@ -437,11 +504,11 @@
                     ${reactions}
                     ${!m.IsRecalled ? `
                     <div class="msg-tools">
-                        <button type="button" class="msg-tool-btn" onclick="NovaChatApp.react(${m.MessageId}, '👍')">👍</button>
-                        <button type="button" class="msg-tool-btn" onclick="NovaChatApp.react(${m.MessageId}, '❤️')">❤️</button>
-                        <button type="button" class="msg-tool-btn" onclick="NovaChatApp.react(${m.MessageId}, '😂')">😂</button>
-                        <button type="button" class="msg-tool-btn" onclick="NovaChatApp.startReply(${m.MessageId}, '${safeSender}', '${safeSnippet}')">↩ Trả lời</button>
-                        <button type="button" class="msg-tool-btn" onclick="NovaChatApp.pinMessage(${m.MessageId})">${m.IsPinned ? "Bỏ ghim" : "📌 Ghim"}</button>
+                        <button type="button" class="msg-tool-btn" data-action="react" data-mid="${m.MessageId}" data-emoji="👍">👍</button>
+                        <button type="button" class="msg-tool-btn" data-action="react" data-mid="${m.MessageId}" data-emoji="❤️">❤️</button>
+                        <button type="button" class="msg-tool-btn" data-action="react" data-mid="${m.MessageId}" data-emoji="😂">😂</button>
+                        <button type="button" class="msg-tool-btn" data-action="reply" data-mid="${m.MessageId}" data-sender="${safeSenderAttr}" data-snippet="${safeSnippetAttr}">↩ Trả lời</button>
+                        <button type="button" class="msg-tool-btn" data-action="pin" data-mid="${m.MessageId}">${m.IsPinned ? "Bỏ ghim" : "📌 Ghim"}</button>
                         ${recallBtn}
                         ${reportBtn}
                     </div>` : ""}
@@ -533,6 +600,53 @@
         if ($("pastePreviewList")) $("pastePreviewList").innerHTML = "";
     }
 
+    function compressImageIfNeeded(file) {
+        return new Promise(function (resolve) {
+            if (!file || !file.type || !file.type.startsWith("image/") || file.type === "image/gif") {
+                resolve(file);
+                return;
+            }
+            const MAX_DIM = 1920;
+            const SIZE_THRESHOLD = 1024 * 1024; // nén ảnh > 1MB hoặc kích thước > 1920px
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = function () {
+                URL.revokeObjectURL(url);
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                const needsResize = w > MAX_DIM || h > MAX_DIM;
+                if (!needsResize && file.size <= SIZE_THRESHOLD) {
+                    resolve(file);
+                    return;
+                }
+                if (needsResize) {
+                    const ratio = Math.min(MAX_DIM / w, MAX_DIM / h);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                canvas.toBlob(function (blob) {
+                    if (!blob || blob.size >= file.size) {
+                        resolve(file);
+                        return;
+                    }
+                    const baseName = (file.name || "image").replace(/\.[^.]+$/, "");
+                    const compressed = new File([blob], baseName + ".jpg", { type: "image/jpeg" });
+                    resolve(compressed);
+                }, "image/jpeg", 0.82);
+            };
+            img.onerror = function () {
+                URL.revokeObjectURL(url);
+                resolve(file);
+            };
+            img.src = url;
+        });
+    }
+
     async function sendMessage() {
         if (!activeConvId) return;
         const input = $("txtMessage");
@@ -566,13 +680,13 @@
             }
         } else {
             for (let i = 0; i < filesToSend.length; i++) {
-                const f = filesToSend[i];
+                const f = await compressImageIfNeeded(filesToSend[i]);
                 const fd = new FormData();
                 fd.append("action", "send");
                 fd.append("cid", activeConvId);
                 fd.append("content", i === 0 ? text : "");
                 if (i === 0 && currentReplyId > 0) fd.append("replyToId", currentReplyId);
-                fd.append("file", f, f.name || ("pasted-image-" + (i + 1) + ".png"));
+                fd.append("file", f, f.name || ("pasted-image-" + (i + 1) + ".jpg"));
 
                 const data = await apiPost(fd);
                 if (data.ok && data.message) {
@@ -800,6 +914,52 @@
             });
         }
 
+        const msgBox = $("chatMessages");
+        if (msgBox) {
+            msgBox.addEventListener("click", function (ev) {
+                const target = ev.target.closest("[data-action]");
+                if (!target) return;
+                const action = target.dataset.action;
+                const mid = parseInt(target.dataset.mid || "0", 10);
+                if (action === "react" && mid > 0) {
+                    react(mid, target.dataset.emoji || "");
+                } else if (action === "reply" && mid > 0) {
+                    startReply(mid, target.dataset.sender || "", target.dataset.snippet || "");
+                } else if (action === "pin" && mid > 0) {
+                    pinMessage(mid);
+                } else if (action === "recall" && mid > 0) {
+                    recall(mid);
+                } else if (action === "report") {
+                    const uid = parseInt(target.dataset.uid || "0", 10);
+                    openReportModal(uid, target.dataset.sender || "", mid, target.dataset.snippet || "");
+                } else if (action === "scroll-msg" && mid > 0) {
+                    scrollToMessage(mid);
+                } else if (action === "load-older") {
+                    loadOlderMessages();
+                }
+            });
+        }
+
+        const memberBox = $("memberListBox");
+        if (memberBox) {
+            memberBox.addEventListener("click", function (ev) {
+                const target = ev.target.closest("[data-action]");
+                if (!target) return;
+                const action = target.dataset.action;
+                const uid = parseInt(target.dataset.uid || "0", 10);
+                const name = target.dataset.name || "";
+                if (action === "toggle-deputy" && uid > 0) {
+                    toggleDeputy(uid, name, target.dataset.isAdmin === "1");
+                } else if (action === "transfer-owner" && uid > 0) {
+                    transferOwner(uid, name);
+                } else if (action === "remove-member" && uid > 0) {
+                    removeMember(uid, name);
+                } else if (action === "report-user" && uid > 0) {
+                    reportUser(uid, name);
+                }
+            });
+        }
+
         initSignalR();
         loadConversations();
 
@@ -867,7 +1027,7 @@
 
     window.NovaChatApp = {
         selectConversation, sendMessage, recall, pinMessage, react,
-        startReply, cancelReply, clearAttachment, scrollToMessage,
+        startReply, cancelReply, clearAttachment, scrollToMessage, loadOlderMessages,
         renameGroup, addMember, removeMember, leaveGroup, toggleDeputy, transferOwner, disbandGroup,
         reportUser, openReportModal, submitReport, switchRightTab, toggleEmojiPicker, toggleSound, searchMessages
     };

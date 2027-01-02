@@ -136,5 +136,15 @@
             </section>
         </div>
     </form>
+    <% if (NovaChat.Helpers.SessionHelper.IsLoggedIn) { %>
+    <script>
+        (function () {
+            var url = "<%: ResolveUrl("~/Handlers/ChatHandler.ashx") %>?action=heartbeat";
+            function beat() { fetch(url, { credentials: "same-origin", cache: "no-store" }).catch(function () { }); }
+            beat();
+            setInterval(beat, 30000);
+        })();
+    </script>
+    <% } %>
 </body>
 </html>

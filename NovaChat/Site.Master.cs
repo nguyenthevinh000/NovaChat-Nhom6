@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using NovaChat.DAL;
@@ -20,13 +21,9 @@ namespace NovaChat
         protected Label lblFriendBadge;
         protected LinkButton btnLogout;
 
-        protected void Page_Load(object sender, EventArgs e)
-        {
-            BindShell();
-        }
-
         protected void Page_PreRender(object sender, EventArgs e)
         {
+            // Chỉ bind shell 1 lần ở PreRender (sau mọi event handler) để tránh query DB badge 2 lần
             BindShell();
         }
 
@@ -66,7 +63,11 @@ namespace NovaChat
                     lblFriendBadge.Text = pendingFriends > 99 ? "99+" : pendingFriends.ToString();
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                // Không làm sập trang nếu DB tạm gián đoạn khi lấy số badge
+                System.Diagnostics.Trace.TraceWarning("SiteMaster.BindShell badge query failed: " + ex.Message);
+            }
 
             string path = (Request.AppRelativeCurrentExecutionFilePath ?? string.Empty).ToLowerInvariant();
             SetActive(lnkChat, path.EndsWith("/chat.aspx"));
@@ -89,9 +90,10 @@ namespace NovaChat
                 {
                     UserDAL.SetOnlineStatus(SessionHelper.CurrentUserId, false);
                 }
-                catch
+                catch (Exception ex)
                 {
-
+                    // Vẫn cho đăng xuất bình thường ngay cả khi cập nhật trạng thái offline lỗi
+                    System.Diagnostics.Trace.TraceWarning("SiteMaster.btnLogout_Click SetOnlineStatus failed: " + ex.Message);
                 }
             }
             SessionHelper.SignOut();

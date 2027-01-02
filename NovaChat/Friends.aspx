@@ -297,6 +297,10 @@
                             <FooterTemplate></div></FooterTemplate>
                         </asp:Repeater>
 
+                        <asp:Panel ID="pnlLoadMoreSearch" runat="server" Visible="false" CssClass="text-center mt-3">
+                            <asp:Button ID="btnLoadMoreSearch" runat="server" Text="Tải thêm người dùng" CssClass="btn btn-secondary btn-sm" CausesValidation="false" OnClick="btnLoadMoreSearch_Click" />
+                        </asp:Panel>
+
                         <asp:Panel ID="pnlNoSearch" runat="server" Visible="false" CssClass="friends-empty">
                             <div class="friends-empty-icon">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>

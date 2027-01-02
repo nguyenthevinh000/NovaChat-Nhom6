@@ -316,7 +316,7 @@
             </div>
         </div>
 
-        <script src="Assets/js/chat.js?v=4"></script>
+        <script src="Assets/js/chat.js?v=5"></script>
         <script>
             function toggleRightPane() {
                 var shell = document.getElementById("chatShell");

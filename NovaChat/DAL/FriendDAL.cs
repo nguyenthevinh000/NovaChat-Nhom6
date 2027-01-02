@@ -60,8 +60,39 @@ namespace NovaChat.DAL
             }
         }
 
+        public static void GetTabCounts(int userId, out int friendCount, out int pendingCount, out int blockedCount)
+        {
+            using (var db = new NovaChatDbContext())
+            {
+                friendCount = (from f in db.Friendships
+                               where f.Status == "Accepted" && (f.RequesterId == userId || f.AddresseeId == userId)
+                               let fid = f.RequesterId == userId ? f.AddresseeId : f.RequesterId
+                               join u in db.Users on fid equals u.UserId
+                               where u.Status == "Active"
+                               select f.FriendshipId).Count();
+
+                pendingCount = (from f in db.Friendships
+                                where f.AddresseeId == userId && f.Status == "Pending"
+                                join u in db.Users on f.RequesterId equals u.UserId
+                                where u.Status == "Active"
+                                select f.FriendshipId).Count();
+
+                blockedCount = db.Friendships.Count(f => f.RequesterId == userId && f.Status == "Blocked");
+            }
+        }
+
         public static List<FriendItem> SearchUsers(int currentUserId, string keyword)
         {
+            bool hasMore;
+            return SearchUsers(currentUserId, keyword, 0, 20, out hasMore);
+        }
+
+        public static List<FriendItem> SearchUsers(int currentUserId, string keyword, int skip, int take, out bool hasMore)
+        {
+            hasMore = false;
+            if (skip < 0) skip = 0;
+            if (take <= 0) take = 20;
+
             string kw = (keyword ?? string.Empty).Trim().ToLower();
             using (var db = new NovaChatDbContext())
             {
@@ -78,12 +109,23 @@ namespace NovaChat.DAL
 
                 var users = usersQuery
                     .OrderBy(u => u.FullName)
-                    .Take(50)
+                    .Skip(skip)
+                    .Take(take + 1)
                     .ToList();
 
-                var relations = db.Friendships
-                    .Where(f => f.RequesterId == currentUserId || f.AddresseeId == currentUserId)
-                    .ToList();
+                if (users.Count > take)
+                {
+                    hasMore = true;
+                    users = users.Take(take).ToList();
+                }
+
+                var userIds = users.Select(u => u.UserId).ToList();
+                var relations = userIds.Count > 0
+                    ? db.Friendships
+                        .Where(f => (f.RequesterId == currentUserId && userIds.Contains(f.AddresseeId)) ||
+                                    (f.AddresseeId == currentUserId && userIds.Contains(f.RequesterId)))
+                        .ToList()
+                    : new List<Friendship>();
 
                 var result = new List<FriendItem>();
                 foreach (var u in users)

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Web.UI.WebControls;
@@ -147,8 +148,12 @@ namespace NovaChat
                 string fileName = "avatar_" + userId + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ext;
                 File.WriteAllBytes(Path.Combine(folderPhysical, fileName), bytes);
 
+                string oldAvatarUrl = current.AvatarUrl;
                 string newAvatarUrl = "Uploads/Avatars/" + fileName;
-                UserDAL.UpdateProfile(userId, current.FullName, current.Email, current.Phone, current.Bio, newAvatarUrl);
+                if (UserDAL.UpdateProfile(userId, current.FullName, current.Email, current.Phone, current.Bio, newAvatarUrl))
+                {
+                    DeleteOldAvatarFile(oldAvatarUrl, newAvatarUrl);
+                }
 
                 var updated = UserDAL.GetById(userId);
                 if (updated != null)
@@ -172,6 +177,8 @@ namespace NovaChat
             try
             {
                 int userId = SessionHelper.CurrentUserId;
+                var current = UserDAL.GetById(userId);
+                string oldAvatarUrl = current != null ? current.AvatarUrl : null;
                 string newAvatarUrl = null;
 
                 if (fuAvatar.HasFile)
@@ -212,6 +219,10 @@ namespace NovaChat
 
                 if (ok)
                 {
+                    if (!string.IsNullOrEmpty(newAvatarUrl))
+                    {
+                        DeleteOldAvatarFile(oldAvatarUrl, newAvatarUrl);
+                    }
                     var updated = UserDAL.GetById(userId);
                     if (updated != null)
                     {
@@ -263,6 +274,30 @@ namespace NovaChat
             catch (Exception ex)
             {
                 ucAlert.Show("Lỗi khi đổi mật khẩu: " + ex.Message, "danger");
+            }
+        }
+
+        private void DeleteOldAvatarFile(string oldAvatarUrl, string newAvatarUrl)
+        {
+            if (string.IsNullOrWhiteSpace(oldAvatarUrl)) return;
+            string normalizedOld = oldAvatarUrl.Trim().TrimStart('~', '/');
+            string normalizedNew = (newAvatarUrl ?? string.Empty).Trim().TrimStart('~', '/');
+            if (string.Equals(normalizedOld, normalizedNew, StringComparison.OrdinalIgnoreCase)) return;
+
+            // Chỉ xóa ảnh do người dùng tự tải lên trong Uploads/Avatars/, không bao giờ xóa avatar mặc định
+            if (!normalizedOld.StartsWith("Uploads/Avatars/", StringComparison.OrdinalIgnoreCase)) return;
+
+            try
+            {
+                string physical = Server.MapPath("~/" + normalizedOld);
+                if (!string.IsNullOrEmpty(physical) && File.Exists(physical))
+                {
+                    File.Delete(physical);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("ProfilePage.DeleteOldAvatarFile failed: " + ex.Message);
             }
         }
     }

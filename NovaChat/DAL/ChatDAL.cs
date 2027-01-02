@@ -81,25 +81,35 @@ namespace NovaChat.DAL
             }
         }
 
+        public static bool IsDirectFriendshipAccepted(int conversationId, int userId)
+        {
+            using (var db = new NovaChatDbContext())
+            {
+                var conv = db.Conversations.FirstOrDefault(c => c.ConversationId == conversationId);
+                if (conv == null) return false;
+                if (conv.IsGroup) return true;
+
+                var other = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId != userId);
+                if (other == null) return false;
+
+                return db.Friendships.Any(f =>
+                    f.Status == "Accepted" &&
+                    ((f.RequesterId == userId && f.AddresseeId == other.UserId) ||
+                     (f.RequesterId == other.UserId && f.AddresseeId == userId)));
+            }
+        }
+
         public static int GetTotalUnreadCount(int userId)
         {
             if (userId <= 0) return 0;
             using (var db = new NovaChatDbContext())
             {
-                var mems = db.ConversationMembers
-                    .Where(cm => cm.UserId == userId)
-                    .Select(cm => new { cm.ConversationId, LastRead = cm.LastReadMessageId ?? 0 })
-                    .ToList();
-
-                int total = 0;
-                foreach (var m in mems)
-                {
-                    total += db.Messages.Count(msg =>
-                        msg.ConversationId == m.ConversationId &&
-                        msg.SenderId != userId &&
-                        msg.MessageId > m.LastRead);
-                }
-                return total;
+                return (from cm in db.ConversationMembers
+                        join msg in db.Messages on cm.ConversationId equals msg.ConversationId
+                        where cm.UserId == userId
+                              && msg.SenderId != userId
+                              && msg.MessageId > (cm.LastReadMessageId ?? 0)
+                        select msg.MessageId).Count();
             }
         }
 
@@ -119,16 +129,33 @@ namespace NovaChat.DAL
                 var memberUserIds = allMembers.Select(m => m.UserId).Distinct().ToList();
                 var usersMap = db.Users.Where(u => memberUserIds.Contains(u.UserId)).ToDictionary(u => u.UserId);
 
+                // Gom 1 query GROUP BY cho tin nhắn cuối mỗi cuộc trò chuyện
+                var lastMsgIds = db.Messages
+                    .Where(m => convIds.Contains(m.ConversationId))
+                    .GroupBy(m => m.ConversationId)
+                    .Select(g => g.Max(m => m.MessageId))
+                    .ToList();
+
+                var lastMsgMap = lastMsgIds.Count > 0
+                    ? db.Messages.Where(m => lastMsgIds.Contains(m.MessageId)).ToDictionary(m => m.ConversationId)
+                    : new Dictionary<int, Message>();
+
+                // Gom 1 query GROUP BY cho số tin chưa đọc mỗi cuộc trò chuyện
+                var unreadMap = (from cm in db.ConversationMembers
+                                 join m in db.Messages on cm.ConversationId equals m.ConversationId
+                                 where cm.UserId == userId
+                                       && m.SenderId != userId
+                                       && m.MessageId > (cm.LastReadMessageId ?? 0)
+                                 group m by cm.ConversationId into g
+                                 select new { ConversationId = g.Key, Count = g.Count() })
+                                 .ToDictionary(x => x.ConversationId, x => x.Count);
+
                 var result = new List<ConversationItem>();
                 foreach (var c in conversations)
                 {
-                    var myMem = memberships.First(m => m.ConversationId == c.ConversationId);
                     var cMembers = allMembers.Where(m => m.ConversationId == c.ConversationId).ToList();
-
-                    var lastMsg = db.Messages
-                        .Where(m => m.ConversationId == c.ConversationId)
-                        .OrderByDescending(m => m.MessageId)
-                        .FirstOrDefault();
+                    Message lastMsg;
+                    lastMsgMap.TryGetValue(c.ConversationId, out lastMsg);
 
                     string title = c.Title;
                     string avatar = string.IsNullOrEmpty(c.AvatarUrl) ? "Assets/images/avatar-group.svg" : c.AvatarUrl;
@@ -159,8 +186,8 @@ namespace NovaChat.DAL
                         else preview = lastMsg.Content ?? "";
                     }
 
-                    int lastReadId = myMem.LastReadMessageId ?? 0;
-                    int unread = db.Messages.Count(m => m.ConversationId == c.ConversationId && m.SenderId != userId && m.MessageId > lastReadId);
+                    int unread;
+                    unreadMap.TryGetValue(c.ConversationId, out unread);
 
                     result.Add(new ConversationItem
                     {
@@ -440,28 +467,82 @@ namespace NovaChat.DAL
             }
         }
 
-        public static List<MessageItem> GetMessages(int conversationId, int currentUserId, int afterMessageId, string keyword, out bool readAdvanced)
+        public static List<MessageItem> GetMessages(int conversationId, int currentUserId, int afterMessageId, string keyword, out bool readAdvanced, out bool hasMore, int beforeMessageId = 0, int pageSize = 50)
         {
             readAdvanced = false;
+            hasMore = false;
+            if (pageSize <= 0) pageSize = 50;
+            if (pageSize > 100) pageSize = 100;
+
             using (var db = new NovaChatDbContext())
             {
                 string kw = (keyword ?? string.Empty).Trim();
 
-                var query = from m in db.Messages
-                            join u in db.Users on m.SenderId equals u.UserId
-                            where m.ConversationId == conversationId && m.MessageId > afterMessageId
-                            orderby m.MessageId ascending
-                            select new { m, u.FullName, u.AvatarUrl };
-
-                var rows = query.ToList();
-                var allMsgMap = rows.ToDictionary(x => x.m.MessageId);
+                var baseQuery = from m in db.Messages
+                                join u in db.Users on m.SenderId equals u.UserId
+                                where m.ConversationId == conversationId
+                                select new { m, u.FullName, u.AvatarUrl };
 
                 if (!string.IsNullOrEmpty(kw))
                 {
-                    rows = rows.Where(x => !x.m.IsRecalled && (x.m.Content ?? "").IndexOf(kw, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                    // Dịch sang SQL LIKE thay vì lọc phía C# sau khi load toàn bộ
+                    baseQuery = baseQuery.Where(x => !x.m.IsRecalled && x.m.Content != null && x.m.Content.Contains(kw));
                 }
 
-                var msgIds = rows.Select(x => x.m.MessageId).ToList();
+                var rows = new List<Tuple<Message, string, string>>();
+                if (afterMessageId > 0)
+                {
+                    var fetched = baseQuery
+                        .Where(x => x.m.MessageId > afterMessageId)
+                        .OrderBy(x => x.m.MessageId)
+                        .Take(pageSize)
+                        .ToList();
+                    rows = fetched.Select(x => Tuple.Create(x.m, x.FullName, x.AvatarUrl)).ToList();
+                }
+                else
+                {
+                    if (beforeMessageId > 0)
+                    {
+                        baseQuery = baseQuery.Where(x => x.m.MessageId < beforeMessageId);
+                    }
+
+                    var fetched = baseQuery
+                        .OrderByDescending(x => x.m.MessageId)
+                        .Take(pageSize + 1)
+                        .ToList();
+
+                    if (fetched.Count > pageSize)
+                    {
+                        hasMore = true;
+                        fetched = fetched.Take(pageSize).ToList();
+                    }
+
+                    fetched.Reverse();
+                    rows = fetched.Select(x => Tuple.Create(x.m, x.FullName, x.AvatarUrl)).ToList();
+                }
+
+                var msgIds = rows.Select(x => x.Item1.MessageId).ToList();
+                var parentLookup = rows.ToDictionary(x => x.Item1.MessageId);
+
+                // Tải bổ sung tin nhắn gốc được trả lời nếu nằm ở trang cũ hơn
+                var missingReplyIds = rows
+                    .Where(x => x.Item1.ReplyToMessageId.HasValue && !parentLookup.ContainsKey(x.Item1.ReplyToMessageId.Value))
+                    .Select(x => x.Item1.ReplyToMessageId.Value)
+                    .Distinct()
+                    .ToList();
+
+                if (missingReplyIds.Count > 0)
+                {
+                    var extraParents = (from m in db.Messages
+                                        join u in db.Users on m.SenderId equals u.UserId
+                                        where missingReplyIds.Contains(m.MessageId)
+                                        select new { m, u.FullName, u.AvatarUrl }).ToList();
+                    foreach (var ep in extraParents)
+                    {
+                        parentLookup[ep.m.MessageId] = Tuple.Create(ep.m, ep.FullName, ep.AvatarUrl);
+                    }
+                }
+
                 var reactions = msgIds.Count > 0
                     ? db.MessageReactions.Where(r => msgIds.Contains(r.MessageId)).ToList()
                     : new List<MessageReaction>();
@@ -473,42 +554,43 @@ namespace NovaChat.DAL
 
                 var list = rows.Select(x =>
                 {
+                    var m = x.Item1;
                     string replySender = "";
                     string replyContent = "";
-                    if (x.m.ReplyToMessageId.HasValue && allMsgMap.ContainsKey(x.m.ReplyToMessageId.Value))
+                    Tuple<Message, string, string> parent;
+                    if (m.ReplyToMessageId.HasValue && parentLookup.TryGetValue(m.ReplyToMessageId.Value, out parent))
                     {
-                        var parent = allMsgMap[x.m.ReplyToMessageId.Value];
-                        replySender = parent.FullName;
-                        replyContent = parent.m.IsRecalled
+                        replySender = parent.Item2;
+                        replyContent = parent.Item1.IsRecalled
                             ? "Tin nhắn đã được thu hồi"
-                            : (parent.m.MessageType == "Image" ? "[Hình ảnh]"
-                                : (parent.m.MessageType == "File" ? "[Tệp] " + parent.m.AttachmentName : (parent.m.Content ?? "")));
+                            : (parent.Item1.MessageType == "Image" ? "[Hình ảnh]"
+                                : (parent.Item1.MessageType == "File" ? "[Tệp] " + parent.Item1.AttachmentName : (parent.Item1.Content ?? "")));
                     }
 
                     return new MessageItem
                     {
-                        MessageId = x.m.MessageId,
-                        ConversationId = x.m.ConversationId,
-                        SenderId = x.m.SenderId,
-                        SenderName = x.FullName,
-                        SenderAvatar = string.IsNullOrEmpty(x.AvatarUrl) ? "Assets/images/avatar-default.svg" : x.AvatarUrl,
-                        Content = x.m.Content ?? "",
-                        MessageType = x.m.MessageType,
-                        AttachmentUrl = x.m.AttachmentUrl ?? "",
-                        AttachmentName = x.m.AttachmentName ?? "",
-                        IsRecalled = x.m.IsRecalled,
-                        IsPinned = x.m.IsPinned,
-                        ReplyToMessageId = x.m.ReplyToMessageId,
+                        MessageId = m.MessageId,
+                        ConversationId = m.ConversationId,
+                        SenderId = m.SenderId,
+                        SenderName = x.Item2,
+                        SenderAvatar = string.IsNullOrEmpty(x.Item3) ? "Assets/images/avatar-default.svg" : x.Item3,
+                        Content = m.Content ?? "",
+                        MessageType = m.MessageType,
+                        AttachmentUrl = m.AttachmentUrl ?? "",
+                        AttachmentName = m.AttachmentName ?? "",
+                        IsRecalled = m.IsRecalled,
+                        IsPinned = m.IsPinned,
+                        ReplyToMessageId = m.ReplyToMessageId,
                         ReplySenderName = replySender,
                         ReplyContent = replyContent,
-                        SentAt = x.m.SentAt,
-                        SentAtFormatted = x.m.SentAt.ToString("HH:mm dd/MM"),
-                        IsMine = x.m.SenderId == currentUserId,
-                        SeenByNames = x.m.SenderId == currentUserId
-                            ? otherReaders.Where(r => r.LastRead >= x.m.MessageId).Select(r => r.FullName).ToList()
+                        SentAt = m.SentAt,
+                        SentAtFormatted = m.SentAt.ToString("HH:mm dd/MM"),
+                        IsMine = m.SenderId == currentUserId,
+                        SeenByNames = m.SenderId == currentUserId
+                            ? otherReaders.Where(r => r.LastRead >= m.MessageId).Select(r => r.FullName).ToList()
                             : new List<string>(),
                         Reactions = reactions
-                            .Where(r => r.MessageId == x.m.MessageId)
+                            .Where(r => r.MessageId == m.MessageId)
                             .GroupBy(r => r.Emoji)
                             .Select(g => new ReactionSummary
                             {
@@ -519,7 +601,7 @@ namespace NovaChat.DAL
                     };
                 }).ToList();
 
-                if (msgIds.Count > 0)
+                if (msgIds.Count > 0 && beforeMessageId == 0 && string.IsNullOrEmpty(kw))
                 {
                     int maxId = msgIds.Max();
                     var member = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId == currentUserId);
@@ -539,6 +621,22 @@ namespace NovaChat.DAL
         {
             using (var db = new NovaChatDbContext())
             {
+                var conv = db.Conversations.FirstOrDefault(c => c.ConversationId == conversationId);
+                if (conv == null)
+                    throw new InvalidOperationException("Cuộc trò chuyện không tồn tại.");
+
+                if (!conv.IsGroup)
+                {
+                    var other = db.ConversationMembers.FirstOrDefault(cm => cm.ConversationId == conversationId && cm.UserId != senderId);
+                    bool isAcceptedFriend = other != null && db.Friendships.Any(f =>
+                        f.Status == "Accepted" &&
+                        ((f.RequesterId == senderId && f.AddresseeId == other.UserId) ||
+                         (f.RequesterId == other.UserId && f.AddresseeId == senderId)));
+
+                    if (!isAcceptedFriend)
+                        throw new InvalidOperationException("Chỉ bạn bè mới có thể nhắn tin trực tiếp 1-1 với nhau.");
+                }
+
                 var now = DateTime.Now;
                 var msg = new Message
                 {
@@ -555,8 +653,7 @@ namespace NovaChat.DAL
                 };
                 db.Messages.Add(msg);
 
-                var conv = db.Conversations.FirstOrDefault(c => c.ConversationId == conversationId);
-                if (conv != null) conv.UpdatedAt = now;
+                conv.UpdatedAt = now;
 
                 db.SaveChanges();
 

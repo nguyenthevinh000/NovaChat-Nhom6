@@ -10,6 +10,9 @@ packages/
 *.nupkg
 *.cache
 
+# Local secrets (SMTP credentials - never commit!)
+NovaChat/secrets.config
+
 # Runtime uploads & temp files
 NovaChat/Uploads/*
 !NovaChat/Uploads/.gitkeep

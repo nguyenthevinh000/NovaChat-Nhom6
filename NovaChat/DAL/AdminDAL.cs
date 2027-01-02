@@ -109,14 +109,12 @@ namespace NovaChat.DAL
                             where c.IsGroup
                             join u in db.Users on c.CreatedBy equals u.UserId into creatorJoin
                             from creator in creatorJoin.DefaultIfEmpty()
-                            select new GroupInfo
+                            select new
                             {
-                                ConversationId = c.ConversationId,
+                                c.ConversationId,
                                 Title = string.IsNullOrEmpty(c.Title) ? "(Nhóm chưa đặt tên)" : c.Title,
                                 CreatorName = creator != null ? creator.FullName : "Không xác định",
-                                MemberCount = db.ConversationMembers.Count(m => m.ConversationId == c.ConversationId),
-                                MessageCount = db.Messages.Count(m => m.ConversationId == c.ConversationId),
-                                CreatedAt = c.CreatedAt
+                                c.CreatedAt
                             };
 
                 if (!string.IsNullOrWhiteSpace(keyword))
@@ -125,7 +123,31 @@ namespace NovaChat.DAL
                     query = query.Where(g => g.Title.Contains(kw) || g.CreatorName.Contains(kw));
                 }
 
-                return query.OrderByDescending(g => g.CreatedAt).ToList();
+                var groups = query.OrderByDescending(g => g.CreatedAt).ToList();
+                var groupIds = groups.Select(g => g.ConversationId).ToList();
+                if (groupIds.Count == 0) return new List<GroupInfo>();
+
+                var memberCounts = db.ConversationMembers
+                    .Where(m => groupIds.Contains(m.ConversationId))
+                    .GroupBy(m => m.ConversationId)
+                    .Select(g => new { ConversationId = g.Key, Count = g.Count() })
+                    .ToDictionary(x => x.ConversationId, x => x.Count);
+
+                var messageCounts = db.Messages
+                    .Where(m => groupIds.Contains(m.ConversationId))
+                    .GroupBy(m => m.ConversationId)
+                    .Select(g => new { ConversationId = g.Key, Count = g.Count() })
+                    .ToDictionary(x => x.ConversationId, x => x.Count);
+
+                return groups.Select(g => new GroupInfo
+                {
+                    ConversationId = g.ConversationId,
+                    Title = g.Title,
+                    CreatorName = g.CreatorName,
+                    MemberCount = memberCounts.ContainsKey(g.ConversationId) ? memberCounts[g.ConversationId] : 0,
+                    MessageCount = messageCounts.ContainsKey(g.ConversationId) ? messageCounts[g.ConversationId] : 0,
+                    CreatedAt = g.CreatedAt
+                }).ToList();
             }
         }
 

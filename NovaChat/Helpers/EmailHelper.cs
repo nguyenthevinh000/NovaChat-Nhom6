@@ -34,7 +34,7 @@ namespace NovaChat.Helpers
 
             if (!IsConfigured())
             {
-                throw new InvalidOperationException("Chưa cấu hình tài khoản Gmail gửi OTP trong Web.config (SmtpUser / SmtpPass).");
+                throw new InvalidOperationException("Chưa cấu hình tài khoản Gmail gửi OTP trong secrets.config hoặc Web.config (SmtpUser / SmtpPass).");
             }
 
             string displayName = string.IsNullOrWhiteSpace(fullName) ? "bạn" : WebUtility.HtmlEncode(fullName.Trim());
@@ -56,7 +56,7 @@ namespace NovaChat.Helpers
             {
                 message.From = new MailAddress(smtpUser, fromName, Encoding.UTF8);
                 message.To.Add(new MailAddress(toEmail.Trim()));
-                message.Subject = "[NovaChat] Mã OTP đặt lại mật khẩu: " + otpCode;
+                message.Subject = "[NovaChat] Mã OTP đặt lại mật khẩu";
                 message.SubjectEncoding = Encoding.UTF8;
                 message.Body = htmlBody;
                 message.BodyEncoding = Encoding.UTF8;

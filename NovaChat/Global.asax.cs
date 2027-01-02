@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using NovaChat.DAL;
 
 namespace NovaChat
@@ -17,9 +18,10 @@ namespace NovaChat
                     UserDAL.SetOnlineStatus(uid, false);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-
+                // Tránh lỗi chưa xử lý làm ảnh hưởng tiến trình dọn dẹp Session của ASP.NET
+                Trace.TraceWarning("Global.Session_End SetOnlineStatus failed: " + ex.Message);
             }
         }
     }

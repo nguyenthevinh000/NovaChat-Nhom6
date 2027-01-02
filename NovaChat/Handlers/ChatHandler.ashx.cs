@@ -72,6 +72,9 @@ namespace NovaChat.Handlers
                     case "messages":
                         int cid = ParseInt(context.Request["cid"]);
                         int afterId = ParseInt(context.Request["afterId"]);
+                        int beforeId = ParseInt(context.Request["beforeId"]);
+                        int limit = ParseInt(context.Request["limit"]);
+                        if (limit <= 0) limit = 50;
                         string q = context.Request["q"] ?? string.Empty;
                         if (!ChatDAL.IsMember(cid, uid))
                         {
@@ -79,7 +82,8 @@ namespace NovaChat.Handlers
                             return;
                         }
                         bool readAdvanced;
-                        var msgs = ChatDAL.GetMessages(cid, uid, afterId, q, out readAdvanced);
+                        bool hasMore;
+                        var msgs = ChatDAL.GetMessages(cid, uid, afterId, q, out readAdvanced, out hasMore, beforeId, limit);
                         if (readAdvanced)
                         {
                             hub.Clients.Group("conv-" + cid).conversationRead(cid, SessionHelper.CurrentFullName);
@@ -89,6 +93,7 @@ namespace NovaChat.Handlers
                             ok = true,
                             currentUserId = uid,
                             isBlocked = ChatDAL.IsDirectBlocked(cid, uid),
+                            hasMore = hasMore,
                             messages = msgs
                         }));
                         break;
@@ -103,6 +108,11 @@ namespace NovaChat.Handlers
                         if (ChatDAL.IsDirectBlocked(sCid, uid))
                         {
                             context.Response.Write(serializer.Serialize(new { ok = false, error = "Không thể gửi tin nhắn vì cuộc trò chuyện này đang bị chặn." }));
+                            return;
+                        }
+                        if (!ChatDAL.IsDirectFriendshipAccepted(sCid, uid))
+                        {
+                            context.Response.Write(serializer.Serialize(new { ok = false, error = "Chỉ bạn bè mới có thể nhắn tin trực tiếp 1-1 với nhau." }));
                             return;
                         }
 
@@ -256,6 +266,12 @@ namespace NovaChat.Handlers
                         context.Response.Write(serializer.Serialize(new { ok = true }));
                         break;
 
+                    case "heartbeat":
+                        // userId lấy từ Session phía server, không tin dữ liệu client gửi lên
+                        UserDAL.Heartbeat(uid);
+                        context.Response.Write(serializer.Serialize(new { ok = true }));
+                        break;
+
                     case "unreadsummary":
                         context.Response.Write(serializer.Serialize(new
                         {
@@ -269,6 +285,10 @@ namespace NovaChat.Handlers
                         context.Response.Write(serializer.Serialize(new { ok = false, error = "Action không hợp lệ." }));
                         break;
                 }
+            }
+            catch (InvalidOperationException ex)
+            {
+                context.Response.Write(serializer.Serialize(new { ok = false, error = ex.Message }));
             }
             catch (Exception)
             {

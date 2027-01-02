@@ -193,36 +193,22 @@ namespace NovaChat.DAL
             }
         }
 
-        public static List<User> GetAllUsers(string keyword = "", string role = "", string status = "")
+        // Người dùng không gửi heartbeat quá khoảng này sẽ bị coi là offline (đóng tab, mất mạng...)
+        public const int OnlineTimeoutSeconds = 120;
+
+        public static void Heartbeat(int userId)
         {
+            if (userId <= 0) return;
             using (var db = new NovaChatDbContext())
             {
-                var query = db.Users.AsQueryable();
+                DateTime now = DateTime.Now;
+                db.Database.ExecuteSqlCommand(
+                    "UPDATE Users SET IsOnline = 1, LastSeen = @p0 WHERE UserId = @p1 AND Status = 'Active'",
+                    now, userId);
 
-                if (!string.IsNullOrWhiteSpace(keyword))
-                {
-                    string kw = keyword.Trim().ToLower();
-                    query = query.Where(u =>
-                        u.Username.ToLower().Contains(kw) ||
-                        u.FullName.ToLower().Contains(kw) ||
-                        u.Email.ToLower().Contains(kw));
-                }
-
-                if (!string.IsNullOrWhiteSpace(role))
-                {
-                    string r = role.Trim();
-                    query = query.Where(u => u.Role == r);
-                }
-
-                if (!string.IsNullOrWhiteSpace(status))
-                {
-                    string st = status.Trim();
-                    query = query.Where(u => u.Status == st);
-                }
-
-                return query
-                    .OrderByDescending(u => u.CreatedAt)
-                    .ToList();
+                db.Database.ExecuteSqlCommand(
+                    "UPDATE Users SET IsOnline = 0 WHERE IsOnline = 1 AND LastSeen < @p0",
+                    now.AddSeconds(-OnlineTimeoutSeconds));
             }
         }
     }

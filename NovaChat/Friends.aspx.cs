@@ -26,9 +26,24 @@ namespace NovaChat
         protected TextBox txtSearchKeyword;
         protected Repeater rptSearch;
         protected Panel pnlNoSearch;
+        protected Panel pnlLoadMoreSearch;
+        protected Button btnLoadMoreSearch;
 
         protected Repeater rptBlocked;
         protected Panel pnlNoBlocked;
+
+        private const int SearchPageSize = 20;
+
+        private int SearchLimit
+        {
+            get
+            {
+                object val = ViewState["SearchLimit"];
+                int n = val != null ? Convert.ToInt32(val) : SearchPageSize;
+                return n > 0 ? n : SearchPageSize;
+            }
+            set { ViewState["SearchLimit"] = value > 0 ? value : SearchPageSize; }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -36,37 +51,55 @@ namespace NovaChat
 
             if (!IsPostBack)
             {
-                BindAll();
+                SearchLimit = SearchPageSize;
+                BindTabCounts();
+                BindActiveTab(0);
                 UpdateTabStyles(0);
             }
         }
 
-        private void BindAll()
+        private void BindTabCounts()
         {
             int userId = SessionHelper.CurrentUserId;
+            int friendCount, pendingCount, blockedCount;
+            FriendDAL.GetTabCounts(userId, out friendCount, out pendingCount, out blockedCount);
+            btnTabFriends.Text = string.Format("Bạn bè ({0})", friendCount);
+            btnTabRequests.Text = string.Format("Lời mời ({0})", pendingCount);
+            btnTabBlocked.Text = string.Format("Đã chặn ({0})", blockedCount);
+        }
 
-            var friends = FriendDAL.GetFriends(userId);
-            rptFriends.DataSource = friends;
-            rptFriends.DataBind();
-            pnlNoFriends.Visible = friends.Count == 0;
-            btnTabFriends.Text = string.Format("Bạn bè ({0})", friends.Count);
-
-            var pending = FriendDAL.GetPendingReceived(userId);
-            rptPending.DataSource = pending;
-            rptPending.DataBind();
-            pnlNoPending.Visible = pending.Count == 0;
-            btnTabRequests.Text = string.Format("Lời mời ({0})", pending.Count);
-
-            var users = FriendDAL.SearchUsers(userId, txtSearchKeyword.Text);
-            rptSearch.DataSource = users;
-            rptSearch.DataBind();
-            pnlNoSearch.Visible = users.Count == 0;
-
-            var blocked = FriendDAL.GetBlockedUsers(userId);
-            rptBlocked.DataSource = blocked;
-            rptBlocked.DataBind();
-            pnlNoBlocked.Visible = blocked.Count == 0;
-            btnTabBlocked.Text = string.Format("Đã chặn ({0})", blocked.Count);
+        private void BindActiveTab(int activeIndex)
+        {
+            int userId = SessionHelper.CurrentUserId;
+            switch (activeIndex)
+            {
+                case 0:
+                    var friends = FriendDAL.GetFriends(userId);
+                    rptFriends.DataSource = friends;
+                    rptFriends.DataBind();
+                    pnlNoFriends.Visible = friends.Count == 0;
+                    break;
+                case 1:
+                    var pending = FriendDAL.GetPendingReceived(userId);
+                    rptPending.DataSource = pending;
+                    rptPending.DataBind();
+                    pnlNoPending.Visible = pending.Count == 0;
+                    break;
+                case 2:
+                    bool hasMore;
+                    var users = FriendDAL.SearchUsers(userId, txtSearchKeyword.Text, 0, SearchLimit, out hasMore);
+                    rptSearch.DataSource = users;
+                    rptSearch.DataBind();
+                    pnlNoSearch.Visible = users.Count == 0;
+                    if (pnlLoadMoreSearch != null) pnlLoadMoreSearch.Visible = hasMore;
+                    break;
+                case 3:
+                    var blocked = FriendDAL.GetBlockedUsers(userId);
+                    rptBlocked.DataSource = blocked;
+                    rptBlocked.DataBind();
+                    pnlNoBlocked.Visible = blocked.Count == 0;
+                    break;
+            }
         }
 
         private void UpdateTabStyles(int activeIndex)
@@ -94,21 +127,34 @@ namespace NovaChat
             int idx;
             if (btn != null && int.TryParse(btn.CommandArgument, out idx))
             {
-                BindAll();
+                BindTabCounts();
+                BindActiveTab(idx);
                 UpdateTabStyles(idx);
             }
         }
 
         protected void btnSearch_Click(object sender, EventArgs e)
         {
-            BindAll();
+            SearchLimit = SearchPageSize;
+            BindTabCounts();
+            BindActiveTab(2);
             UpdateTabStyles(2);
         }
 
         protected void btnClearSearch_Click(object sender, EventArgs e)
         {
             txtSearchKeyword.Text = string.Empty;
-            BindAll();
+            SearchLimit = SearchPageSize;
+            BindTabCounts();
+            BindActiveTab(2);
+            UpdateTabStyles(2);
+        }
+
+        protected void btnLoadMoreSearch_Click(object sender, EventArgs e)
+        {
+            SearchLimit += SearchPageSize;
+            BindTabCounts();
+            BindActiveTab(2);
             UpdateTabStyles(2);
         }
 
@@ -143,7 +189,8 @@ namespace NovaChat
                 ucAlert.Show("Đã xảy ra lỗi: " + ex.Message, "danger");
             }
 
-            BindAll();
+            BindTabCounts();
+            BindActiveTab(0);
             UpdateTabStyles(0);
         }
 
@@ -158,7 +205,8 @@ namespace NovaChat
                 bool ok = FriendDAL.UnblockUser(fid, userId);
                 ucAlert.Show(ok ? "Đã bỏ chặn người dùng." : "Không thể bỏ chặn.", ok ? "success" : "danger");
             }
-            BindAll();
+            BindTabCounts();
+            BindActiveTab(3);
             UpdateTabStyles(3);
         }
 
@@ -186,7 +234,8 @@ namespace NovaChat
                 ucAlert.Show("Đã xảy ra lỗi: " + ex.Message, "danger");
             }
 
-            BindAll();
+            BindTabCounts();
+            BindActiveTab(1);
             UpdateTabStyles(1);
         }
 
@@ -225,7 +274,8 @@ namespace NovaChat
                 ucAlert.Show("Đã xảy ra lỗi: " + ex.Message, "danger");
             }
 
-            BindAll();
+            BindTabCounts();
+            BindActiveTab(2);
             UpdateTabStyles(2);
         }
     }
