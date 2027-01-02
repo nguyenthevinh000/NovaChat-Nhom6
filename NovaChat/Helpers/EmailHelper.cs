@@ -62,6 +62,7 @@ namespace NovaChat.Helpers
                 message.BodyEncoding = Encoding.UTF8;
                 message.IsBodyHtml = true;
 
+                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
                 using (var client = new SmtpClient(host, port))
                 {
                     client.EnableSsl = true;
