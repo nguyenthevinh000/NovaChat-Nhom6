@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminContent" runat="server">
     <div class="admin-header">
         <div>
-            <h1>🚩 Quản lý Báo cáo Vi phạm</h1>
+            <h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span>Quản lý Báo cáo Vi phạm</span></h1>
             <div class="text-muted" style="font-size:13.5px;">Lọc theo trạng thái và xử lý báo cáo: Duyệt, Bỏ qua hoặc Khóa ngay tài khoản vi phạm</div>
         </div>
     </div>
@@ -26,7 +26,7 @@
                 <asp:TextBox ID="txtAdminNote" runat="server" CssClass="form-control" MaxLength="300" placeholder="Nhập ghi chú áp dụng khi bấm Duyệt / Bỏ qua / Khóa TK..." />
             </div>
             <div class="filter-actions">
-                <asp:Button ID="btnFilter" runat="server" Text="🔍 Lọc" CssClass="btn" OnClick="btnFilter_Click" />
+                <asp:Button ID="btnFilter" runat="server" Text="Lọc" CssClass="btn" OnClick="btnFilter_Click" />
                 <asp:Button ID="btnReset" runat="server" Text="Đặt lại" CssClass="btn btn-secondary" OnClick="btnReset_Click" />
             </div>
         </div>
@@ -64,13 +64,13 @@
                                     CommandName="Approve"
                                     CommandArgument='<%# Eval("ReportId") %>'
                                     CssClass="btn btn-success btn-sm">
-                                    ✔️ Duyệt
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><polyline points="20 6 9 17 4 12"/></svg>Duyệt
                                 </asp:LinkButton>
                                 <asp:LinkButton ID="btnDismiss" runat="server"
                                     CommandName="Dismiss"
                                     CommandArgument='<%# Eval("ReportId") %>'
                                     CssClass="btn btn-secondary btn-sm">
-                                    ✖️ Bỏ qua
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Bỏ qua
                                 </asp:LinkButton>
                                 <asp:LinkButton ID="btnLockUser" runat="server"
                                     CommandName="LockUser"
@@ -78,7 +78,7 @@
                                     Visible='<%# Eval("ReportedUserId") != null %>'
                                     CssClass="btn btn-danger btn-sm"
                                     OnClientClick="return confirm('Xác nhận KHÓA NGAY tài khoản bị báo cáo và đánh dấu báo cáo là Reviewed?');">
-                                    🔒 Khóa TK
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Khóa TK
                                 </asp:LinkButton>
                             </div>
                         </ItemTemplate>

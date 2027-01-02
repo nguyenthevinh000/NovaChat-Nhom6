@@ -375,7 +375,7 @@ namespace NovaChat.DAL
                     ConversationId = conversationId,
                     SenderId = ownerId,
                     Content = promote
-                        ? "Đã bổ nhiệm " + name + " làm Phó nhóm ⭐."
+                        ? "Đã bổ nhiệm " + name + " làm Phó nhóm."
                         : "Đã gỡ quyền Phó nhóm của " + name + ".",
                     MessageType = "System",
                     SentAt = DateTime.Now
@@ -405,7 +405,7 @@ namespace NovaChat.DAL
                 {
                     ConversationId = conversationId,
                     SenderId = ownerId,
-                    Content = "Đã chuyển quyền Trưởng nhóm 👑 cho " + name + ".",
+                    Content = "Đã chuyển quyền Trưởng nhóm cho " + name + ".",
                     MessageType = "System",
                     SentAt = DateTime.Now
                 });

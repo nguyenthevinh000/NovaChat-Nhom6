@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminContent" runat="server">
     <div class="admin-header">
         <div>
-            <h1>💬 Quản lý Phòng nhóm</h1>
+            <h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Quản lý Phòng nhóm</span></h1>
             <div class="text-muted" style="font-size:13.5px;">Xem danh sách phòng chat nhóm, số thành viên, số tin nhắn và giải tán nhóm vi phạm</div>
         </div>
     </div>
@@ -17,7 +17,7 @@
                 <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" placeholder="Nhập tên nhóm hoặc người tạo..." />
             </div>
             <div class="filter-actions">
-                <asp:Button ID="btnSearch" runat="server" Text="🔍 Tìm kiếm" CssClass="btn" OnClick="btnSearch_Click" />
+                <asp:Button ID="btnSearch" runat="server" Text="Tìm kiếm" CssClass="btn" OnClick="btnSearch_Click" />
                 <asp:Button ID="btnReset" runat="server" Text="Đặt lại" CssClass="btn btn-secondary" OnClick="btnReset_Click" />
             </div>
         </div>
@@ -56,7 +56,7 @@
                                 CommandArgument='<%# Eval("ConversationId") %>'
                                 CssClass="btn btn-danger btn-sm"
                                 OnClientClick="return confirm('Bạn có chắc chắn muốn giải tán nhóm này? Toàn bộ thành viên và tin nhắn trong nhóm sẽ bị xóa vĩnh viễn!');">
-                                🗑️ Giải tán nhóm
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Giải tán nhóm
                             </asp:LinkButton>
                         </ItemTemplate>
                     </asp:TemplateField>

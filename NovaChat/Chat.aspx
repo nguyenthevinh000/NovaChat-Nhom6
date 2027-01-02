@@ -9,7 +9,7 @@
         .chat-pane-left, .chat-pane-right { background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
         .chat-pane-right { border-right: none; border-left: 1px solid var(--border); padding: 14px; overflow-y: auto; }
         .chat-pane-center { display: flex; flex-direction: column; overflow: hidden; position: relative; }
-        .chat-pane-center.drag-over::after { content: "📎 Thả ảnh hoặc tệp vào đây để gửi"; position: absolute; inset: 12px; border: 3px dashed var(--primary); border-radius: 16px; background: rgba(0, 86, 140, 0.12); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: var(--primary); z-index: 50; pointer-events: none; }
+        .chat-pane-center.drag-over::after { content: "Thả ảnh hoặc tệp vào đây để gửi"; position: absolute; inset: 12px; border: 3px dashed var(--primary); border-radius: 16px; background: rgba(0, 86, 140, 0.12); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: var(--primary); z-index: 50; pointer-events: none; }
         .conv-scroll { flex: 1; overflow-y: auto; padding: 8px; }
         .conv-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); cursor: pointer; margin-bottom: 4px; transition: background 0.15s; }
         .conv-item:hover { background: var(--muted); }
@@ -164,7 +164,7 @@
                 <div id="typingIndicator" class="px-3 pb-1 small text-muted" style="min-height:18px;"></div>
 
                 <div id="blockedBanner" class="alert alert-danger m-2 py-2 small text-center" style="display:none;">
-                    🚫 Cuộc trò chuyện này đang bị chặn. Hãy vào mục <strong>Bạn bè → Đã chặn</strong> để bỏ chặn nếu muốn nhắn tin lại.
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Cuộc trò chuyện này đang bị chặn. Hãy vào mục <strong>Bạn bè → Đã chặn</strong> để bỏ chặn nếu muốn nhắn tin lại.
                 </div>
 
                 <div id="replyPreviewBar" class="reply-preview-bar">
@@ -288,7 +288,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content" style="background:var(--card);color:var(--foreground);">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold">🚩 Báo cáo vi phạm</h5>
+                        <h5 class="modal-title fw-bold d-inline-flex align-items-center gap-2"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span>Báo cáo vi phạm</span></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -297,10 +297,10 @@
                         <div class="mb-2">
                             <label class="form-label small fw-semibold">Chọn lý do vi phạm</label>
                             <select id="ddlReportReason" class="form-select form-select-sm">
-                                <option value="Ngôn từ tục tĩu / xúc phạm người khác">🤬 Ngôn từ tục tĩu / xúc phạm người khác</option>
-                                <option value="Spam tin nhắn / quảng cáo làm phiền">📢 Spam tin nhắn / quảng cáo làm phiền</option>
-                                <option value="Nội dung phản cảm / không phù hợp">⚠️ Nội dung phản cảm / không phù hợp</option>
-                                <option value="Giả mạo / lừa đảo">🕵️ Giả mạo / lừa đảo</option>
+                                <option value="Ngôn từ tục tĩu / xúc phạm người khác">Ngôn từ tục tĩu / xúc phạm người khác</option>
+                                <option value="Spam tin nhắn / quảng cáo làm phiền">Spam tin nhắn / quảng cáo làm phiền</option>
+                                <option value="Nội dung phản cảm / không phù hợp">Nội dung phản cảm / không phù hợp</option>
+                                <option value="Giả mạo / lừa đảo">Giả mạo / lừa đảo</option>
                             </select>
                         </div>
                         <div>
@@ -310,13 +310,13 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="NovaChatApp.submitReport()">🚩 Gửi báo cáo cho Admin</button>
+                        <button type="button" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1" onclick="NovaChatApp.submitReport()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span>Gửi báo cáo cho Admin</span></button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <script src="Assets/js/chat.js?v=5"></script>
+        <script src="Assets/js/chat.js?v=6"></script>
         <script>
             function toggleRightPane() {
                 var shell = document.getElementById("chatShell");

@@ -432,24 +432,24 @@
         <div class="modal-dialog modal-dialog-centered" style="max-width:410px;">
             <div class="modal-content" style="background:var(--card);color:var(--foreground);border-radius:16px;">
                 <div class="modal-header border-0 pb-1">
-                    <h5 class="modal-title fw-bold">📷 Chỉnh sửa ảnh đại diện</h5>
+                    <h5 class="modal-title fw-bold d-inline-flex align-items-center gap-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Chỉnh sửa ảnh đại diện</span></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body text-center pt-2">
                     <canvas id="tgCropCanvas" width="320" height="320"></canvas>
                     <div class="d-flex align-items-center gap-2 mt-3 px-2">
-                        <span class="small">➖</span>
+                        <span class="d-inline-flex align-items-center" style="color:var(--muted-foreground);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
                         <input type="range" id="tgZoomRange" class="form-range flex-grow-1" min="1" max="3" step="0.02" value="1" />
-                        <span class="small">➕</span>
-                        <button type="button" id="btnTgRotate" class="btn btn-secondary btn-sm" title="Xoay 90°">↻</button>
+                        <span class="d-inline-flex align-items-center" style="color:var(--muted-foreground);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+                        <button type="button" id="btnTgRotate" class="btn btn-secondary btn-sm d-inline-flex align-items-center justify-content-center" title="Xoay 90°" style="width:30px;height:30px;padding:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
                     </div>
                     <div class="small mt-1" style="color:var(--muted-foreground);">Kéo ảnh để căn giữa • Cuộn chuột hoặc kéo thanh trượt để phóng to</div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" id="btnTgConfirmAvatar" class="btn btn-primary"
+                    <button type="button" id="btnTgConfirmAvatar" class="btn btn-primary d-inline-flex align-items-center gap-1"
                         data-hf-id="<%= hfCroppedAvatar.ClientID %>"
-                        data-postbtn-id="<%= btnSaveCroppedAvatar.ClientID %>">✓ Lưu ảnh đại diện</button>
+                        data-postbtn-id="<%= btnSaveCroppedAvatar.ClientID %>"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Lưu ảnh đại diện</span></button>
                 </div>
             </div>
         </div>

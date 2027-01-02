@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminContent" runat="server">
     <div class="admin-header">
         <div>
-            <h1>👤 Quản lý Người dùng</h1>
+            <h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Quản lý Người dùng</span></h1>
             <div class="text-muted" style="font-size:13.5px;">Tìm kiếm, lọc vai trò/trạng thái, khóa/mở khóa tài khoản và phân quyền</div>
         </div>
     </div>
@@ -33,7 +33,7 @@
                 </asp:DropDownList>
             </div>
             <div class="filter-actions">
-                <asp:Button ID="btnFilter" runat="server" Text="🔍 Lọc" CssClass="btn" OnClick="btnFilter_Click" />
+                <asp:Button ID="btnFilter" runat="server" Text="Lọc" CssClass="btn" OnClick="btnFilter_Click" />
                 <asp:Button ID="btnReset" runat="server" Text="Đặt lại" CssClass="btn btn-secondary" OnClick="btnReset_Click" />
             </div>
         </div>
@@ -85,7 +85,7 @@
                                     Visible='<%# !IsCurrentAdmin(Eval("UserId")) %>'
                                     CssClass='<%# Convert.ToString(Eval("Status")) == "Active" ? "btn btn-danger btn-sm" : "btn btn-success btn-sm" %>'
                                     OnClientClick='<%# Convert.ToString(Eval("Status")) == "Active" ? "return confirm(\"Bạn có chắc chắn muốn KHÓA tài khoản này?\");" : "return confirm(\"Bạn có chắc chắn muốn MỞ KHÓA tài khoản này?\");" %>'>
-                                    <%# Convert.ToString(Eval("Status")) == "Active" ? "🔒 Khóa" : "🔓 Mở khóa" %>
+                                    <%# Convert.ToString(Eval("Status")) == "Active" ? "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:3px;'><rect x='3' y='11' width='18' height='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>Khóa" : "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px;margin-right:3px;'><rect x='3' y='11' width='18' height='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 9.9-1'/></svg>Mở khóa" %>
                                 </asp:LinkButton>
                                 <asp:LinkButton ID="btnToggleRole" runat="server"
                                     CommandName="ToggleRole"

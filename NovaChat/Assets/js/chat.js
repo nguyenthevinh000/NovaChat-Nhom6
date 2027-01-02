@@ -26,6 +26,18 @@
         "⭐","💡","📌","📎","📷","🎵","☕","🎓"
     ];
 
+    const ICON_CROWN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:3px;"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><line x1="5" y1="20" x2="19" y2="20"/></svg>';
+    const ICON_STAR = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    const ICON_KEY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>';
+    const ICON_X = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    const ICON_FLAG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:2px;"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
+    const ICON_PAPERCLIP = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+    const ICON_PIN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:2px;"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>';
+    const ICON_TRASH = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:2px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+    const ICON_REPLY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:2px;"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>';
+    const ICON_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:2px;"><polyline points="20 6 9 17 4 12"/></svg>';
+    const ICON_CHECK_DOUBLE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:2px;"><path d="M18 6L7 17l-5-5"/><path d="M22 10l-7.5 7.5L13 16"/></svg>';
+
     function $(id) { return document.getElementById(id); }
 
     function escapeHtml(str) {
@@ -269,8 +281,8 @@
 
         function roleBadge(role) {
             if (!isGroup) return "";
-            if (role === "Owner") return '<span class="badge badge-warning">👑 Trưởng nhóm</span>';
-            if (role === "Admin") return '<span class="badge badge-primary">⭐ Phó nhóm</span>';
+            if (role === "Owner") return `<span class="badge badge-warning">${ICON_CROWN}Trưởng nhóm</span>`;
+            if (role === "Admin") return `<span class="badge badge-primary">${ICON_STAR}Phó nhóm</span>`;
             return '<span class="text-muted">Thành viên</span>';
         }
 
@@ -291,12 +303,12 @@
                 </div>
                 <div class="d-flex gap-1">
                     ${(isGroup && isOwner && m.UserId !== currentUserId)
-                        ? `<button type="button" class="msg-tool-btn" title="${m.Role === "Admin" ? "Gỡ Phó nhóm" : "Bổ nhiệm Phó nhóm"}" data-action="toggle-deputy" data-uid="${m.UserId}" data-name="${safeNameAttr}" data-is-admin="${m.Role === "Admin" ? "1" : "0"}">⭐</button>
-                           <button type="button" class="msg-tool-btn" title="Chuyển quyền Trưởng nhóm" data-action="transfer-owner" data-uid="${m.UserId}" data-name="${safeNameAttr}">🔑</button>` : ""}
+                        ? `<button type="button" class="msg-tool-btn" title="${m.Role === "Admin" ? "Gỡ Phó nhóm" : "Bổ nhiệm Phó nhóm"}" data-action="toggle-deputy" data-uid="${m.UserId}" data-name="${safeNameAttr}" data-is-admin="${m.Role === "Admin" ? "1" : "0"}">${ICON_STAR}</button>
+                           <button type="button" class="msg-tool-btn" title="Chuyển quyền Trưởng nhóm" data-action="transfer-owner" data-uid="${m.UserId}" data-name="${safeNameAttr}">${ICON_KEY}</button>` : ""}
                     ${canKickThis
-                        ? `<button type="button" class="msg-tool-btn text-danger" title="Mời rời nhóm" data-action="remove-member" data-uid="${m.UserId}" data-name="${safeNameAttr}">✕</button>` : ""}
+                        ? `<button type="button" class="msg-tool-btn text-danger" title="Mời rời nhóm" data-action="remove-member" data-uid="${m.UserId}" data-name="${safeNameAttr}">${ICON_X}</button>` : ""}
                     ${m.UserId !== currentUserId
-                        ? `<button type="button" class="msg-tool-btn" title="Báo cáo vi phạm" data-action="report-user" data-uid="${m.UserId}" data-name="${safeNameAttr}">⚑</button>` : ""}
+                        ? `<button type="button" class="msg-tool-btn" title="Báo cáo vi phạm" data-action="report-user" data-uid="${m.UserId}" data-name="${safeNameAttr}">${ICON_FLAG}</button>` : ""}
                 </div>
             </div>`;
         }).join("");
@@ -330,7 +342,7 @@
         if (fileBox) {
             fileBox.innerHTML = files.length === 0
                 ? '<div class="small text-muted">Chưa có tệp nào.</div>'
-                : files.map(f => `<a class="p-2 rounded border small text-decoration-none text-truncate" href="${escapeHtml(f.AttachmentUrl)}" target="_blank" download>📎 ${escapeHtml(f.AttachmentName)}<div class="text-muted" style="font-size:10.5px;">${escapeHtml(f.SenderName)} • ${escapeHtml(f.SentAtFormatted)}</div></a>`).join("");
+                : files.map(f => `<a class="p-2 rounded border small text-decoration-none text-truncate" href="${escapeHtml(f.AttachmentUrl)}" target="_blank" download>${ICON_PAPERCLIP}${escapeHtml(f.AttachmentName)}<div class="text-muted" style="font-size:10.5px;">${escapeHtml(f.SenderName)} • ${escapeHtml(f.SentAtFormatted)}</div></a>`).join("");
         }
     }
 
@@ -422,7 +434,7 @@
         const latest = pinned[pinned.length - 1];
         bar.style.display = "flex";
         const preview = latest.Content || (latest.MessageType === "Image" ? "[Hình ảnh]" : "[Tệp đính kèm]");
-        $("pinnedText").innerHTML = `📌 <strong>Tin đã ghim (${pinned.length}):</strong> ${escapeHtml(latest.SenderName)}: ${escapeHtml(preview)}`;
+        $("pinnedText").innerHTML = `${ICON_PIN}<strong>Tin đã ghim (${pinned.length}):</strong> ${escapeHtml(latest.SenderName)}: ${escapeHtml(preview)}`;
         $("pinnedText").onclick = function () { scrollToMessage(latest.MessageId); };
         $("btnUnpinTop").onclick = function (e) { e.stopPropagation(); pinMessage(latest.MessageId); };
     }
@@ -454,7 +466,7 @@
         const mine = m.IsMine ? "mine" : "";
         let quoteHtml = "";
         if (m.ReplyToMessageId && !m.IsRecalled) {
-            quoteHtml = `<div class="msg-quote" data-action="scroll-msg" data-mid="${m.ReplyToMessageId}"><strong>↩ ${escapeHtml(m.ReplySenderName)}</strong><div class="text-truncate">${escapeHtml(m.ReplyContent)}</div></div>`;
+            quoteHtml = `<div class="msg-quote" data-action="scroll-msg" data-mid="${m.ReplyToMessageId}"><strong>${ICON_REPLY}${escapeHtml(m.ReplySenderName)}</strong><div class="text-truncate">${escapeHtml(m.ReplyContent)}</div></div>`;
         }
 
         let body = "";
@@ -465,15 +477,15 @@
             if (m.MessageType === "Image" && m.AttachmentUrl) {
                 body += `<a href="${escapeHtml(m.AttachmentUrl)}" target="_blank"><img class="msg-img" src="${escapeHtml(m.AttachmentUrl)}" alt="img" /></a>`;
             } else if (m.MessageType === "File" && m.AttachmentUrl) {
-                body += `<a class="msg-file" href="${escapeHtml(m.AttachmentUrl)}" target="_blank" download>📎 ${escapeHtml(m.AttachmentName || "Tệp đính kèm")}</a>`;
+                body += `<a class="msg-file" href="${escapeHtml(m.AttachmentUrl)}" target="_blank" download>${ICON_PAPERCLIP}${escapeHtml(m.AttachmentName || "Tệp đính kèm")}</a>`;
             }
         }
 
-        const pinTag = m.IsPinned ? `<span title="Đã ghim">📌</span>` : "";
+        const pinTag = m.IsPinned ? `<span title="Đã ghim">${ICON_PIN}</span>` : "";
         const seenHtml = (m.IsMine && !m.IsRecalled)
             ? ((m.SeenByNames && m.SeenByNames.length > 0)
-                ? `<span title="Đã xem bởi: ${escapeHtml(m.SeenByNames.join(', '))}">✓✓ Đã xem</span>`
-                : `<span>✓ Đã gửi</span>`)
+                ? `<span title="Đã xem bởi: ${escapeHtml(m.SeenByNames.join(', '))}">${ICON_CHECK_DOUBLE}Đã xem</span>`
+                : `<span>${ICON_CHECK}Đã gửi</span>`)
             : "";
 
         const reactions = (m.Reactions && m.Reactions.length > 0)
@@ -487,9 +499,9 @@
         const safeSenderAttr = escapeHtml(m.SenderName);
 
         const recallBtn = (!m.IsRecalled && (m.IsMine || isModInGroup))
-            ? `<button type="button" class="msg-tool-btn" data-action="recall" data-mid="${m.MessageId}">${m.IsMine ? "Thu hồi" : "🗑️ Xóa/Thu hồi"}</button>` : "";
+            ? `<button type="button" class="msg-tool-btn" data-action="recall" data-mid="${m.MessageId}">${m.IsMine ? "Thu hồi" : ICON_TRASH + "Xóa/Thu hồi"}</button>` : "";
         const reportBtn = (!m.IsMine && !m.IsRecalled)
-            ? `<button type="button" class="msg-tool-btn text-danger" data-action="report" data-uid="${m.SenderId}" data-sender="${safeSenderAttr}" data-mid="${m.MessageId}" data-snippet="${safeSnippetAttr}">⚑ Báo cáo</button>` : "";
+            ? `<button type="button" class="msg-tool-btn text-danger" data-action="report" data-uid="${m.SenderId}" data-sender="${safeSenderAttr}" data-mid="${m.MessageId}" data-snippet="${safeSnippetAttr}">${ICON_FLAG}Báo cáo</button>` : "";
 
         return `
             <div id="msg-${m.MessageId}" class="msg-row ${mine}">
@@ -507,8 +519,8 @@
                         <button type="button" class="msg-tool-btn" data-action="react" data-mid="${m.MessageId}" data-emoji="👍">👍</button>
                         <button type="button" class="msg-tool-btn" data-action="react" data-mid="${m.MessageId}" data-emoji="❤️">❤️</button>
                         <button type="button" class="msg-tool-btn" data-action="react" data-mid="${m.MessageId}" data-emoji="😂">😂</button>
-                        <button type="button" class="msg-tool-btn" data-action="reply" data-mid="${m.MessageId}" data-sender="${safeSenderAttr}" data-snippet="${safeSnippetAttr}">↩ Trả lời</button>
-                        <button type="button" class="msg-tool-btn" data-action="pin" data-mid="${m.MessageId}">${m.IsPinned ? "Bỏ ghim" : "📌 Ghim"}</button>
+                        <button type="button" class="msg-tool-btn" data-action="reply" data-mid="${m.MessageId}" data-sender="${safeSenderAttr}" data-snippet="${safeSnippetAttr}">${ICON_REPLY}Trả lời</button>
+                        <button type="button" class="msg-tool-btn" data-action="pin" data-mid="${m.MessageId}">${m.IsPinned ? "Bỏ ghim" : ICON_PIN + "Ghim"}</button>
                         ${recallBtn}
                         ${reportBtn}
                     </div>` : ""}
@@ -782,7 +794,7 @@
     async function toggleDeputy(uid, name, isCurrentlyAdmin) {
         const msg = isCurrentlyAdmin
             ? `Gỡ quyền Phó nhóm của "${name}"?`
-            : `Bổ nhiệm "${name}" làm Phó nhóm ⭐?`;
+            : `Bổ nhiệm "${name}" làm Phó nhóm?`;
         if (!confirm(msg)) return;
         const fd = new FormData();
         fd.append("action", "toggledeputy");
@@ -794,7 +806,7 @@
     }
 
     async function transferOwner(uid, name) {
-        if (!confirm(`Chuyển quyền Trưởng nhóm 👑 cho "${name}"? Bạn sẽ trở thành Thành viên thường.`)) return;
+        if (!confirm(`Chuyển quyền Trưởng nhóm cho "${name}"? Bạn sẽ trở thành Thành viên thường.`)) return;
         const fd = new FormData();
         fd.append("action", "transferowner");
         fd.append("cid", activeConvId);

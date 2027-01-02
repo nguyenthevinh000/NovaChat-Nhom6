@@ -51,6 +51,19 @@
             font-weight: 700;
             color: var(--primary);
             margin: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .kpi-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .admin-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 9px;
         }
         .filter-bar {
             display: flex;
@@ -115,20 +128,21 @@
     <form id="form1" runat="server">
         <div class="admin-layout">
             <aside class="admin-sidebar">
-                <div style="font-size:18px;font-weight:700;color:#fff;padding:8px 12px;margin-bottom:8px;">
-                    🛡️ NovaChat Admin
+                <div style="font-size:18px;font-weight:700;color:#fff;padding:8px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>NovaChat Admin</span>
                 </div>
                 <div class="admin-user-box">
                     <span>Quản trị viên</span>
                     <strong><asp:Literal ID="litAdminName" runat="server" /></strong>
                 </div>
-                <asp:HyperLink ID="lnkDashboard" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/Dashboard.aspx">📊 Tổng quan hệ thống</asp:HyperLink>
-                <asp:HyperLink ID="lnkUsers" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/ManageUsers.aspx">👤 Quản lý người dùng</asp:HyperLink>
-                <asp:HyperLink ID="lnkGroups" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/ManageGroups.aspx">💬 Quản lý phòng nhóm</asp:HyperLink>
-                <asp:HyperLink ID="lnkReports" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/ManageReports.aspx">🚩 Báo cáo vi phạm</asp:HyperLink>
+                <asp:HyperLink ID="lnkDashboard" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/Dashboard.aspx"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Tổng quan hệ thống</span></asp:HyperLink>
+                <asp:HyperLink ID="lnkUsers" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/ManageUsers.aspx"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Quản lý người dùng</span></asp:HyperLink>
+                <asp:HyperLink ID="lnkGroups" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/ManageGroups.aspx"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Quản lý phòng nhóm</span></asp:HyperLink>
+                <asp:HyperLink ID="lnkReports" runat="server" CssClass="admin-nav-link" NavigateUrl="~/Admin/ManageReports.aspx"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span>Báo cáo vi phạm</span></asp:HyperLink>
                 <div style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,0.15);display:flex;flex-direction:column;gap:6px;">
-                    <a class="admin-nav-link" href="<%: ResolveUrl("~/Default.aspx") %>">⬅️ Về trang chủ</a>
-                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="admin-nav-link" OnClick="btnLogout_Click" OnClientClick="return confirm('Bạn có chắc muốn đăng xuất không?');" CausesValidation="false">🚪 Đăng xuất</asp:LinkButton>
+                    <a class="admin-nav-link" href="<%: ResolveUrl("~/Default.aspx") %>"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg><span>Về trang chủ</span></a>
+                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="admin-nav-link" OnClick="btnLogout_Click" OnClientClick="return confirm('Bạn có chắc muốn đăng xuất không?');" CausesValidation="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Đăng xuất</span></asp:LinkButton>
                 </div>
             </aside>
             <section class="admin-content">
