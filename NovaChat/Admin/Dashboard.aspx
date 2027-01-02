@@ -44,9 +44,16 @@
         <div class="table-responsive">
             <asp:GridView ID="gvLogs" runat="server"
                 AutoGenerateColumns="false"
+                AllowPaging="true"
+                PageSize="8"
+                PagerStyle-CssClass="grid-pager"
+                PagerSettings-Mode="NumericFirstLast"
+                PagerSettings-FirstPageText="&laquo;"
+                PagerSettings-LastPageText="&raquo;"
                 CssClass="grid-table table table-hover align-middle mb-0"
                 GridLines="None"
-                EmptyDataText="Chưa có nhật ký hoạt động nào.">
+                EmptyDataText="Chưa có nhật ký hoạt động nào."
+                OnPageIndexChanging="gvLogs_PageIndexChanging">
                 <Columns>
                     <asp:BoundField DataField="LogId" HeaderText="#" ItemStyle-Width="60px" />
                     <asp:TemplateField HeaderText="Người thực hiện">
@@ -65,6 +72,18 @@
                     <asp:BoundField DataField="CreatedAt" HeaderText="Thời gian" DataFormatString="{0:dd/MM/yyyy HH:mm:ss}" ItemStyle-Width="165px" />
                 </Columns>
             </asp:GridView>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top small text-muted gap-2">
+            <asp:Literal ID="litLogPagingInfo" runat="server" />
+            <div class="d-flex align-items-center gap-2">
+                <span>Hiển thị:</span>
+                <asp:DropDownList ID="ddlLogPageSize" runat="server" CssClass="form-select form-select-sm" style="width:auto;" AutoPostBack="true" OnSelectedIndexChanged="ddlLogPageSize_SelectedIndexChanged">
+                    <asp:ListItem Text="5 / trang" Value="5" />
+                    <asp:ListItem Text="8 / trang" Value="8" Selected="True" />
+                    <asp:ListItem Text="15 / trang" Value="15" />
+                    <asp:ListItem Text="30 / trang" Value="30" />
+                </asp:DropDownList>
+            </div>
         </div>
     </div>
 </asp:Content>

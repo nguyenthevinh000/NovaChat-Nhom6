@@ -17,6 +17,8 @@ namespace NovaChat.Admin
         protected Button btnFilter;
         protected Button btnReset;
         protected GridView gvUsers;
+        protected Literal litPagingInfo;
+        protected DropDownList ddlPageSize;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -50,6 +52,17 @@ namespace NovaChat.Admin
         protected void gvUsers_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvUsers.PageIndex = e.NewPageIndex;
+            BindUsers();
+        }
+
+        protected void ddlPageSize_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int size;
+            if (int.TryParse(ddlPageSize.SelectedValue, out size) && size > 0)
+            {
+                gvUsers.PageSize = size;
+            }
+            gvUsers.PageIndex = 0;
             BindUsers();
         }
 
@@ -105,8 +118,17 @@ namespace NovaChat.Admin
 
         private void BindUsers()
         {
-            gvUsers.DataSource = AdminDAL.GetAllUsers(txtSearch.Text, ddlRole.SelectedValue, ddlStatus.SelectedValue);
+            var users = AdminDAL.GetAllUsers(txtSearch.Text, ddlRole.SelectedValue, ddlStatus.SelectedValue);
+            int totalPages = Math.Max(1, (int)Math.Ceiling(users.Count / (double)gvUsers.PageSize));
+            if (gvUsers.PageIndex >= totalPages) gvUsers.PageIndex = totalPages - 1;
+
+            gvUsers.DataSource = users;
             gvUsers.DataBind();
+
+            if (litPagingInfo != null)
+            {
+                litPagingInfo.Text = string.Format("Trang {0} / {1} · Tổng {2} người dùng", gvUsers.PageIndex + 1, totalPages, users.Count);
+            }
         }
     }
 }

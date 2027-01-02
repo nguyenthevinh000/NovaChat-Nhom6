@@ -36,10 +36,13 @@
                 AutoGenerateColumns="false"
                 DataKeyNames="ReportId"
                 AllowPaging="true"
-                PageSize="10"
+                PageSize="5"
                 CssClass="grid-table table table-hover align-middle mb-0"
                 GridLines="None"
                 PagerStyle-CssClass="grid-pager"
+                PagerSettings-Mode="NumericFirstLast"
+                PagerSettings-FirstPageText="&laquo;"
+                PagerSettings-LastPageText="&raquo;"
                 EmptyDataText="Không có báo cáo vi phạm nào phù hợp."
                 OnRowCommand="gvReports_RowCommand"
                 OnPageIndexChanging="gvReports_PageIndexChanging">
@@ -85,6 +88,17 @@
                     </asp:TemplateField>
                 </Columns>
             </asp:GridView>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top small text-muted gap-2">
+            <asp:Literal ID="litPagingInfo" runat="server" />
+            <div class="d-flex align-items-center gap-2">
+                <span>Hiển thị:</span>
+                <asp:DropDownList ID="ddlPageSize" runat="server" CssClass="form-select form-select-sm" style="width:auto;" AutoPostBack="true" OnSelectedIndexChanged="ddlPageSize_SelectedIndexChanged">
+                    <asp:ListItem Text="5 / trang" Value="5" Selected="True" />
+                    <asp:ListItem Text="10 / trang" Value="10" />
+                    <asp:ListItem Text="20 / trang" Value="20" />
+                </asp:DropDownList>
+            </div>
         </div>
     </div>
 </asp:Content>

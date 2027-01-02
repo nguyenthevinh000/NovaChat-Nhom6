@@ -16,6 +16,8 @@ namespace NovaChat.Admin
         protected Button btnFilter;
         protected Button btnReset;
         protected GridView gvReports;
+        protected Literal litPagingInfo;
+        protected DropDownList ddlPageSize;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -55,6 +57,17 @@ namespace NovaChat.Admin
         protected void gvReports_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvReports.PageIndex = e.NewPageIndex;
+            BindReports();
+        }
+
+        protected void ddlPageSize_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int size;
+            if (int.TryParse(ddlPageSize.SelectedValue, out size) && size > 0)
+            {
+                gvReports.PageSize = size;
+            }
+            gvReports.PageIndex = 0;
             BindReports();
         }
 
@@ -135,8 +148,17 @@ namespace NovaChat.Admin
 
         private void BindReports()
         {
-            gvReports.DataSource = AdminDAL.GetReports(ddlStatus.SelectedValue);
+            var reports = AdminDAL.GetReports(ddlStatus.SelectedValue);
+            int totalPages = Math.Max(1, (int)Math.Ceiling(reports.Count / (double)gvReports.PageSize));
+            if (gvReports.PageIndex >= totalPages) gvReports.PageIndex = totalPages - 1;
+
+            gvReports.DataSource = reports;
             gvReports.DataBind();
+
+            if (litPagingInfo != null)
+            {
+                litPagingInfo.Text = string.Format("Trang {0} / {1} · Tổng {2} báo cáo", gvReports.PageIndex + 1, totalPages, reports.Count);
+            }
         }
     }
 }

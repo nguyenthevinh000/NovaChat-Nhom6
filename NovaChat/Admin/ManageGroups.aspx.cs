@@ -14,6 +14,8 @@ namespace NovaChat.Admin
         protected Button btnSearch;
         protected Button btnReset;
         protected GridView gvGroups;
+        protected Literal litPagingInfo;
+        protected DropDownList ddlPageSize;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -42,6 +44,17 @@ namespace NovaChat.Admin
             BindGroups();
         }
 
+        protected void ddlPageSize_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int size;
+            if (int.TryParse(ddlPageSize.SelectedValue, out size) && size > 0)
+            {
+                gvGroups.PageSize = size;
+            }
+            gvGroups.PageIndex = 0;
+            BindGroups();
+        }
+
         protected void gvGroups_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             if (e.CommandName != "DeleteGroup")
@@ -67,8 +80,17 @@ namespace NovaChat.Admin
 
         private void BindGroups()
         {
-            gvGroups.DataSource = AdminDAL.GetAllGroups(txtSearch.Text);
+            var groups = AdminDAL.GetAllGroups(txtSearch.Text);
+            int totalPages = Math.Max(1, (int)Math.Ceiling(groups.Count / (double)gvGroups.PageSize));
+            if (gvGroups.PageIndex >= totalPages) gvGroups.PageIndex = totalPages - 1;
+
+            gvGroups.DataSource = groups;
             gvGroups.DataBind();
+
+            if (litPagingInfo != null)
+            {
+                litPagingInfo.Text = string.Format("Trang {0} / {1} · Tổng {2} phòng nhóm", gvGroups.PageIndex + 1, totalPages, groups.Count);
+            }
         }
     }
 }
