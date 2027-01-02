@@ -381,20 +381,37 @@ a:hover { color: #c026d3; text-decoration: underline; }
 }
 
 @media (max-width: 720px) {
+    .topbar { padding: 0 12px; height: 56px; }
+    .container { padding: 14px; }
     .app-shell { flex-direction: column-reverse; }
     .side-rail {
         width: 100%;
         height: 60px;
         flex-direction: row;
+        align-items: center;
         justify-content: space-around;
-        padding: 4px 8px;
+        gap: 2px;
+        padding: 4px;
         position: fixed;
         top: auto;
         bottom: 0;
         left: 0;
+        border-right: none;
+        border-top: 1px solid var(--border);
     }
-    .rail-top, .rail-bottom { display: none; }
-    .rail-nav { flex-direction: row; justify-content: space-around; }
+    .rail-top { display: none; }
+    .rail-nav, .rail-bottom { display: contents; }
+    .rail-btn { flex: 1; min-width: 0; padding: 6px 2px; gap: 2px; border-radius: 10px; }
+    .rail-label { font-size: 10px; white-space: nowrap; }
+    .rail-btn.active::before {
+        left: 22%;
+        right: 22%;
+        top: 0;
+        bottom: auto;
+        width: auto;
+        height: 3px;
+        border-radius: 0 0 3px 3px;
+    }
     .app-main { padding-bottom: 60px; }
 }
 

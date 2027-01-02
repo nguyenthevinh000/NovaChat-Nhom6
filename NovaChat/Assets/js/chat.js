@@ -182,9 +182,9 @@
         if (activeConvId === 0) {
             const urlCid = parseInt(new URLSearchParams(window.location.search).get("cid") || "0", 10);
             if (urlCid > 0 && conversationsCache.some(c => c.ConversationId === urlCid)) {
-                selectConversation(urlCid);
+                selectConversation(urlCid, true);
             } else if (conversationsCache.length > 0) {
-                selectConversation(conversationsCache[0].ConversationId);
+                selectConversation(conversationsCache[0].ConversationId, false);
             }
         } else {
             const activeConv = conversationsCache.find(c => c.ConversationId === activeConvId);
@@ -213,7 +213,7 @@
             const dot = !c.IsGroup ? `<span class="status-dot ${c.IsOnline ? "online" : ""}"></span>` : "";
             const unread = c.UnreadCount > 0 ? `<span class="badge bg-danger rounded-pill">${c.UnreadCount}</span>` : "";
             return `
-                <div class="conv-item ${active}" onclick="NovaChatApp.selectConversation(${c.ConversationId})">
+                <div class="conv-item ${active}" onclick="NovaChatApp.selectConversation(${c.ConversationId}, true)">
                     <div class="dot-wrap">
                         <img class="avatar-circle" src="${escapeHtml(c.AvatarUrl)}" alt="" />
                         ${dot}
@@ -227,7 +227,15 @@
         }).join("");
     }
 
-    async function selectConversation(cid) {
+    function closeMobileChat() {
+        const shell = $("chatShell");
+        if (shell) {
+            shell.classList.remove("mobile-chat-open");
+            shell.classList.add("right-collapsed");
+        }
+    }
+
+    async function selectConversation(cid, openOnMobile) {
         if (signalrConnected && chatHub && activeConvId > 0 && activeConvId !== cid) {
             chatHub.server.leaveConversation(activeConvId);
         }
@@ -237,6 +245,11 @@
         clearAttachment();
         if ($("txtSearchMsg")) $("txtSearchMsg").value = "";
         if ($("typingIndicator")) $("typingIndicator").textContent = "";
+
+        if (openOnMobile) {
+            const shell = $("chatShell");
+            if (shell) shell.classList.add("mobile-chat-open");
+        }
 
         if (signalrConnected && chatHub) chatHub.server.joinConversation(cid);
 
@@ -1038,7 +1051,7 @@
     });
 
     window.NovaChatApp = {
-        selectConversation, sendMessage, recall, pinMessage, react,
+        selectConversation, closeMobileChat, sendMessage, recall, pinMessage, react,
         startReply, cancelReply, clearAttachment, scrollToMessage, loadOlderMessages,
         renameGroup, addMember, removeMember, leaveGroup, toggleDeputy, transferOwner, disbandGroup,
         reportUser, openReportModal, submitReport, switchRightTab, toggleEmojiPicker, toggleSound, searchMessages

@@ -89,9 +89,9 @@
             font-size: 14px;
             font-weight: 600;
         }
-        .emoji-picker-pop { display: none; position: absolute; bottom: 62px; left: 52px; width: 290px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow-lg); z-index: 80; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+        .emoji-picker-pop { display: none; position: absolute; bottom: 62px; left: 52px; width: 344px; max-width: calc(100vw - 24px); box-sizing: border-box; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow-lg); z-index: 80; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
         .emoji-picker-pop.open { display: grid; }
-        .emoji-cell { border: none; background: transparent; font-size: 20px; padding: 4px; border-radius: 6px; cursor: pointer; text-align: center; }
+        .emoji-cell { width: 100%; min-width: 0; border: none; background: transparent; font-size: 20px; line-height: 1.2; padding: 5px 0; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         .emoji-cell:hover { background: var(--accent); }
         .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         .media-thumb { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
@@ -101,10 +101,59 @@
         .right-tabs .btn-secondary:hover { background: rgba(255, 255, 255, 0.45); color: var(--foreground); }
         .right-status-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
         .conn-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10b981; margin-right: 5px; vertical-align: middle; }
+        .mobile-back-btn,
+        .mobile-search-toggle { display: none; }
+        .chat-header-info { min-width: 0; flex: 1; }
+        .chat-header-search { display: flex; align-items: center; gap: 6px; }
         @media (max-width: 960px) {
             .chat-shell, .chat-shell.right-collapsed { grid-template-columns: 240px 1fr; }
             .chat-pane-right { position: fixed; top: 0; right: 0; bottom: 0; width: 290px; max-width: 85vw; z-index: 150; box-shadow: -8px 0 28px rgba(15, 23, 42, 0.18); }
             .chat-shell.right-collapsed .chat-pane-right { display: none; }
+        }
+        @media (max-width: 720px) {
+            .chat-shell, .chat-shell.right-collapsed {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 60px;
+                height: auto;
+                grid-template-columns: 1fr;
+                z-index: 10;
+            }
+            .chat-pane-left { border-right: none; }
+            .chat-pane-center { display: none; }
+            .chat-shell.mobile-chat-open .chat-pane-left { display: none; }
+            .chat-shell.mobile-chat-open .chat-pane-center { display: flex; }
+            .mobile-back-btn,
+            .mobile-search-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 34px;
+                height: 34px;
+                padding: 0;
+                flex-shrink: 0;
+            }
+            .chat-header-bar { padding: 10px 12px !important; gap: 8px; flex-wrap: wrap; }
+            .chat-header-search {
+                display: none;
+                width: 100%;
+                order: 10;
+                padding-top: 8px;
+                border-top: 1px solid var(--border);
+            }
+            .chat-header-bar.search-open .chat-header-search { display: flex; }
+            .chat-header-search #txtSearchMsg { width: 100% !important; flex: 1; }
+            .msg-stream { padding: 12px; gap: 10px; }
+            .msg-row { max-width: 88%; }
+            .msg-img { max-width: 210px; max-height: 200px; }
+            .chat-composer { padding: 8px 10px; gap: 6px; }
+            .composer-icon-btn { width: 34px; height: 34px; }
+            .composer-send-btn { width: 38px; height: 38px; padding: 0; border-radius: 50%; justify-content: center; }
+            .composer-send-btn span { display: none; }
+            .emoji-picker-pop { left: 8px; right: 8px; width: auto; bottom: 56px; }
+            .chat-pane-right { bottom: 60px; }
         }
     </style>
 </asp:Content>
@@ -134,18 +183,26 @@
             </aside>
 
             <section id="chatDropZone" class="chat-pane-center">
-                <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="background:var(--card);">
-                    <div class="d-flex align-items-center gap-2">
+                <div id="chatHeaderBar" class="p-3 border-bottom d-flex justify-content-between align-items-center chat-header-bar" style="background:var(--card);">
+                    <div class="d-flex align-items-center gap-2 chat-header-info">
+                        <button type="button" id="btnMobileBack" class="btn btn-secondary btn-sm mobile-back-btn" onclick="NovaChatApp.closeMobileChat()" title="Quay lại danh sách" aria-label="Quay lại danh sách">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        </button>
                         <img id="chatHeaderAvatar" class="avatar-circle" src="Assets/images/avatar-default.svg" alt="" />
-                        <div>
-                            <div id="chatHeaderTitle" class="fw-bold">Chọn cuộc trò chuyện</div>
-                            <div id="chatHeaderSub" class="small text-muted">NovaChat SignalR Realtime</div>
+                        <div class="min-w-0">
+                            <div id="chatHeaderTitle" class="fw-bold text-truncate">Chọn cuộc trò chuyện</div>
+                            <div id="chatHeaderSub" class="small text-muted text-truncate">NovaChat SignalR Realtime</div>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="chat-header-search">
                         <input type="text" id="txtSearchMsg" class="form-control form-control-sm" style="width:170px;" placeholder="Tìm tin nhắn..." />
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="NovaChatApp.searchMessages()">Tìm</button>
-                        <button type="button" id="btnToggleRightPane" class="btn btn-secondary btn-sm" onclick="toggleRightPane()" title="Mở/Đóng thanh thông tin" aria-label="Mở/Đóng thanh thông tin" style="width:34px;height:32px;padding:0;">
+                        <button type="button" class="btn btn-secondary btn-sm flex-shrink-0" onclick="NovaChatApp.searchMessages()">Tìm</button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <button type="button" id="btnMobileSearch" class="btn btn-secondary btn-sm mobile-search-toggle" onclick="toggleMobileSearch()" title="Tìm tin nhắn" aria-label="Tìm tin nhắn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </button>
+                        <button type="button" id="btnToggleRightPane" class="btn btn-secondary btn-sm" onclick="toggleRightPane()" title="Mở/Đóng thanh thông tin" aria-label="Mở/Đóng thanh thông tin" style="width:34px;height:34px;padding:0;">
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
                         </button>
                     </div>
@@ -316,12 +373,21 @@
             </div>
         </div>
 
-        <script src="Assets/js/chat.js?v=6"></script>
+        <script src="Assets/js/chat.js?v=7"></script>
         <script>
             function toggleRightPane() {
                 var shell = document.getElementById("chatShell");
                 if (!shell) return;
                 shell.classList.toggle("right-collapsed");
+            }
+            function toggleMobileSearch() {
+                var header = document.getElementById("chatHeaderBar");
+                if (!header) return;
+                header.classList.toggle("search-open");
+                if (header.classList.contains("search-open")) {
+                    var input = document.getElementById("txtSearchMsg");
+                    if (input) input.focus();
+                }
             }
         </script>
     </asp:Panel>
