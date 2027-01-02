@@ -13,6 +13,7 @@
             flex-direction: column;
         }
         .friends-header { padding: 18px 24px; background: var(--card); border-bottom: 1px solid var(--border); }
+        .friends-wrap > div[id$="upFriends"] { display: flex; flex-direction: column; flex: 1; }
         .friends-card {
             display: flex;
             align-items: stretch;
@@ -132,6 +133,8 @@
             </div>
         </div>
 
+        <asp:UpdatePanel ID="upFriends" runat="server">
+            <ContentTemplate>
         <nc:Alert ID="ucAlert" runat="server" />
 
         <div class="friends-card">
@@ -341,6 +344,8 @@
                 </asp:MultiView>
             </div>
         </div>
+            </ContentTemplate>
+        </asp:UpdatePanel>
     </div>
 
     <script>
@@ -392,9 +397,17 @@
             applySort(next);
         }
 
-        (function () {
+        function restoreSort() {
             var saved = sessionStorage.getItem(SORT_KEY) || '';
             if (saved) applySort(saved);
-        })();
+        }
+
+        restoreSort();
+
+        if (window.Sys && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
+                restoreSort();
+            });
+        }
     </script>
 </asp:Content>
