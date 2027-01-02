@@ -13,6 +13,12 @@
         }
     </script>
     <style>
+        .admin-sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -28,7 +34,7 @@
             box-shadow: var(--shadow-sm);
         }
         .kpi-card.kpi-success { border-left-color: var(--success); }
-        .kpi-card.kpi-info    { border-left-color: #7bf1e3; }
+        .kpi-card.kpi-info    { border-left-color: #2cb1a6; }
         .kpi-card.kpi-warning { border-left-color: var(--warning); }
         .kpi-card.kpi-danger  { border-left-color: var(--destructive); }
         .kpi-label {
@@ -36,6 +42,9 @@
             font-weight: 600;
             color: var(--muted-foreground);
             margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
         .kpi-value {
             font-size: 28px;
@@ -59,11 +68,6 @@
             display: inline-flex;
             align-items: center;
             gap: 9px;
-        }
-        .kpi-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
         .admin-nav-link {
             display: flex;
@@ -89,21 +93,76 @@
             display: flex;
             gap: 8px;
         }
-        .grid-pager table { margin: 12px auto 0; }
-        .grid-pager td { border: none !important; padding: 2px 4px !important; }
+        /* Đồng bộ bảng Bootstrap 5 với Light/Dark mode */
+        .grid-table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--foreground);
+            --bs-table-hover-bg: var(--muted);
+            --bs-table-hover-color: var(--foreground);
+            --bs-table-border-color: var(--border);
+        }
+        .grid-table > :not(caption) > * > * {
+            background-color: transparent !important;
+            color: var(--foreground) !important;
+            border-bottom-color: var(--border) !important;
+        }
+        .grid-table th {
+            background-color: var(--muted) !important;
+            color: var(--foreground) !important;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        [data-theme="dark"] .grid-table > :not(caption) > * > * {
+            color: #e2e8f0 !important;
+        }
+        [data-theme="dark"] .grid-table th {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+        }
+        [data-theme="dark"] .grid-table tbody tr:hover > * {
+            background-color: rgba(196, 181, 253, 0.08) !important;
+        }
+        .grid-pager > td {
+            background: transparent !important;
+            border: none !important;
+            padding-top: 14px !important;
+        }
+        .grid-pager table { margin: 0 auto; width: auto; }
+        .grid-pager td { border: none !important; padding: 2px 3px !important; background: transparent !important; }
         .grid-pager a, .grid-pager span {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--card);
+            color: var(--foreground);
             font-size: 13px;
+            font-weight: 500;
             text-decoration: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .grid-pager a:hover {
+            background: var(--muted);
+            border-color: var(--primary);
+            color: var(--primary);
         }
         .grid-pager span {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-            font-weight: 600;
+            background: var(--brand-btn-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            font-weight: 700;
+        }
+        .border-top { border-top-color: var(--border) !important; }
+        @media (max-width: 900px) {
+            .admin-sidebar { position: static; height: auto; padding: 14px; }
+            .admin-content { padding: 16px; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .kpi-card { padding: 14px; }
+            .kpi-value { font-size: 22px; }
         }
         .status-dot {
             display: inline-block;
